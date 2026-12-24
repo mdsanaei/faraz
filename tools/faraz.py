@@ -123,7 +123,7 @@ def b64(path):
 
 def main():
     texts, failed = [], False
-    for path in sorted((ROOT / "texts").glob("*.md")):
+    for path in sorted((ROOT / "texts").glob("*.md"), key=lambda p: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", p.stem)]):
         text, errors = load(path)
         for e in errors:
             print(f"FAIL {path.name}: {e}")

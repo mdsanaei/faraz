@@ -1,0 +1,63 @@
+"""Check a built text in a real browser and take one picture: python -X utf8 tools/look.py <id> <out.png>
+
+Checks: the reading place comes back after leaving, rows level with each other, no sideways scroll at the largest size, every meaning opens on screen, no errors.
+"""
+import io
+import sys
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+tid, out = sys.argv[1:]
+URL = (Path(__file__).resolve().parent.parent / "docs/index.html").as_uri() + "#/" + tid
+LEVEL = """[...document.querySelectorAll('.band')].filter(b => { const [a, f] = [...b.children].map(x => x.getBoundingClientRect());
+  return Math.abs(a.top - f.top) > 1 || Math.abs(a.bottom - f.bottom) > 1 }).length"""
+POPS = """() => { let n = 0; for (const w of document.querySelectorAll('.w')) { w.scrollIntoView({block: 'center', behavior: 'instant'}); w.click();
+  const r = document.getElementById('pop').getBoundingClientRect(); if (!r.width || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) n++; w.click() } return n }"""
+with sync_playwright() as p:
+    browser, errors, shots, bad = p.chromium.launch(), [], [], 0
+    for width in (1100, 360):
+        page = browser.new_page(viewport={"width": width, "height": 800})
+        page.set_default_timeout(8000)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(URL)
+        page.wait_for_selector(".band")
+        shots.append(Image.open(io.BytesIO(page.screenshot(full_page=True))))
+        if width > 720:
+            bad += (n := page.evaluate(LEVEL))
+            print(f"{page.locator('.band').count()} rows, {n} not level; {page.locator('.w').count()} words with a meaning")
+        else:
+            page.evaluate("scrollTo({top: document.querySelectorAll('.band')[14].getBoundingClientRect().top + scrollY - 60, behavior: 'instant'})")
+            before = page.evaluate("where()")
+            page.click(".back")
+            page.click(f".home a[href='#/{tid}']")
+            page.wait_for_timeout(200)
+            moved = [page.evaluate("where()")]
+            page.wait_for_timeout(300)
+            page.reload()
+            page.wait_for_selector(".band")
+            page.wait_for_timeout(200)
+            moved.append(page.evaluate("where()"))
+            page.click(".bar button:last-child")
+            moved.append(page.evaluate("where()"))
+            lost = sum(m is None or abs(sum(m) - sum(before)) > .1 for m in moved)
+            if lost:
+                print("   before", before, "after", moved)
+            page.click(".top")
+            page.wait_for_function("scrollY === 0")
+            bad += lost
+            print(f"reading place lost in {lost} of 3 cases (left and returned, reloaded, resized)")
+            while page.locator(".bar button:last-child").is_enabled():
+                page.click(".bar button:last-child")
+            bad += (o := page.evaluate("Math.max(0, document.documentElement.scrollWidth - innerWidth)")) + (n := page.evaluate(POPS))
+            print(f"phone: {o}px overflow, {n} meanings off screen")
+    browser.close()
+desk, phone = shots
+phone = phone.crop((0, 0, 360, min(phone.height, desk.height)))
+sheet = Image.new("RGB", (desk.width + 370, desk.height), "gray")
+sheet.paste(desk, (0, 0))
+sheet.paste(phone, (desk.width + 10, 0))
+sheet.save(out)
+print("errors:", errors or "none")
+sys.exit(1 if bad or errors else 0)

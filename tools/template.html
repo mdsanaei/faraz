@@ -26,7 +26,7 @@
   }
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 4.5rem; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1rem/1.9 Vazirmatn, Tahoma, sans-serif; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -70,7 +70,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) calc(
 .num { color: var(--lapis); font-weight: 600; }
 .toc .num { min-width: 1.4em; }
 
-.faraz { margin-top: 2.75rem; }
+.faraz { margin-top: 2.75rem; scroll-margin-top: 4.5rem; }
 .faraz h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.7; margin: 0 0 .6rem; display: flex; gap: .55rem; padding-inline: .25rem; }
 /* The two cards are painted behind the rows, so each translation stays level with its own line. */
 .pair { position: relative; padding-block: .5rem; }
@@ -92,6 +92,8 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) calc(
 .no-fa .faraz { max-width: 46rem; margin-inline: auto; }
 .credit { margin-top: 3rem; color: var(--soft); font-size: .85rem; text-align: center; }
 
+.top { position: fixed; z-index: 6; inset-inline-end: max(1rem, calc(50vw - 33rem)); bottom: calc(1rem + env(safe-area-inset-bottom)); width: 3rem; height: 3rem; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--lapis); display: grid; place-items: center; }
+.top[hidden] { display: none; }
 #pop { position: absolute; z-index: 9; max-width: min(20rem, calc(100vw - 24px)); background: var(--pop); color: var(--pop-ink); border-radius: 12px; padding: .5rem 1rem .7rem; font-size: .98rem; line-height: 1.8; }
 #pop[hidden] { display: none; }
 #pop b { display: block; font: 400 1.5rem/1.9 Matn, serif; }
@@ -110,7 +112,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) calc(
   :root { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html { font-size: 10.5pt; }
-  .bar, .toc, #pop { display: none !important; }
+  .bar, .toc, .top, #pop { display: none !important; }
   .head { padding-top: 0; }
   .faraz { margin-top: 1rem; }
   .faraz h2 { break-after: avoid; margin-bottom: .3rem; font-size: 1.1rem; }
@@ -122,7 +124,6 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) calc(
   .w { text-decoration: none; }
   main { padding: 0; max-width: none; }
 }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 </head>
 <body>
@@ -203,7 +204,8 @@ function reader(t) {
   document.title = t.title + ' | فراز';
   const tool = (label, name, fn) => el('button', { type: 'button', title: name, 'aria-label': name, onclick: fn }, label);
   const refresh = () => {
-    settings(); hide();
+    const place = where();
+    settings(); hide(); go(place);
     minus.disabled = size === 0; plus.disabled = size === SIZES.length - 1;
     only.setAttribute('aria-pressed', !showFa);
     store.set('size', SIZES[size]); store.set('fa', showFa ? '1' : '0');
@@ -217,14 +219,48 @@ function reader(t) {
       el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),
         t.arabic_title ? el('p', { className: 'orig', lang: 'ar' }, t.arabic_title) : null),
       el('details', { className: 'toc' }, el('summary', {}, fa(t.boxes.length) + ' فراز در این متن'),
-        el('ol', {}, ...t.boxes.map((b, i) => el('li', {}, el('a', { href: `#/${t.id}/${i + 1}` }, el('span', { className: 'num' }, fa(i + 1)), b.title))))),
+        el('ol', {}, ...t.boxes.map((b, i) => el('li', {}, el('a', { href: `#/${t.id}/${i + 1}`, onclick: e => { e.preventDefault(); jump(i + 1); } }, el('span', { className: 'num' }, fa(i + 1)), b.title))))),
       ...t.boxes.map((b, i) => el('section', { className: 'faraz', id: 'f' + (i + 1) },
         el('h2', {}, el('span', { className: 'num' }, fa(i + 1)), b.title),
         el('div', { className: 'pair' }, ...b.lines.map(l => el('div', { className: 'band' + (l.open ? ' open' : '') },
           el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), el('div', { className: 'fa' }, l.fa)))))),
-      el('p', { className: 'credit' }, t.credit)));
+      el('p', { className: 'credit' }, t.credit)),
+    toTop);
   refresh();
 }
+
+/* ---------- reading place: kept as row + part of the row, so it survives a new text size or a turned phone ---------- */
+const LINE = 72; // just under the sticky bar
+const toTop = el('button', { type: 'button', className: 'top', title: 'ابتدای متن', 'aria-label': 'ابتدای متن', hidden: true, onclick: () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }) });
+toTop.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17V3M4 9l6-6 6 6"/></svg>';
+function where() {
+  const rows = [...document.querySelectorAll('.band')], i = rows.findIndex(b => b.getBoundingClientRect().bottom > LINE);
+  if (i < 0) return rows.length ? [rows.length - 1, 1] : null;
+  const r = rows[i].getBoundingClientRect();
+  return i === 0 && r.top > LINE ? null : [i, (LINE - r.top) / r.height];
+}
+function go(place) {
+  const row = place && document.querySelectorAll('.band')[place[0]];
+  if (!row) return;
+  const r = row.getBoundingClientRect();
+  scrollTo({ top: r.top + scrollY + r.height * place[1] - LINE, behavior: 'instant' });
+}
+const jump = n => document.getElementById('f' + n)?.scrollIntoView();
+function remember() { if (current) store.set('place-' + current.id, JSON.stringify(where())); }
+function resume(t) {
+  let place = null;
+  try { place = JSON.parse(store.get('place-' + t.id, 'null')); } catch { /* unreadable: start from the top */ }
+  scrollTo({ top: 0, behavior: 'instant' });
+  go(place);
+}
+let timer = 0;
+addEventListener('scroll', () => {
+  toTop.hidden = scrollY < innerHeight;
+  if (!timer) timer = setTimeout(() => { timer = 0; remember(); }, 250);
+}, { passive: true });
+addEventListener('pagehide', remember);
+document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
+history.scrollRestoration = 'manual';
 
 /* ---------- word meanings ---------- */
 let active = null;
@@ -250,15 +286,19 @@ addEventListener('resize', hide);
 
 /* ---------- addresses: #/<text>/<faraz> ---------- */
 function route() {
-  hide();
+  hide(); remember();
   const [, id, n] = location.hash.split('/');
   const t = texts.find(t => t.id === id);
   if (!t) { current = null; library(); scrollTo({ top: 0, behavior: 'instant' }); return; }
-  if (current !== t) { current = t; reader(t); scrollTo({ top: 0, behavior: 'instant' }); }
-  if (n) document.getElementById('f' + n)?.scrollIntoView();
+  if (current !== t) { current = t; reader(t); if (!n) resume(t); }
+  // A shared link opens at its box once; after that the reader's own place counts.
+  if (n) { jump(n); history.replaceState(null, '', '#/' + t.id); }
 }
-addEventListener('hashchange', route);
-route();
+// The fonts are inside this file. Laying out after they are ready keeps every jump and reading place exact.
+Promise.allSettled(['Matn', 'Vazirmatn'].map(f => document.fonts.load('1em ' + f, 'ا'))).then(() => {
+  addEventListener('hashchange', route);
+  route();
+});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 </script>
 </body>

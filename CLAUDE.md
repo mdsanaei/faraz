@@ -7,6 +7,9 @@ Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes 
 - `docs/` is generated. Never edit it by hand. `tools/icons.py` is run only when the icon changes.
 - `python -X utf8 tools/faraz.py` verifies and builds; `... check` only verifies. It refuses to build when one word or vowel differs from the source, a line has no translation, or a listed word is not in its box.
 
+- `python -X utf8 tools/draft.py` with no arguments explains the short way to add a text: `fetch` numbers the clauses of the source, a draft refers to them by number, `make` fills in the vocalised Arabic. Nobody retypes Arabic. `drafts/` is not in git; later corrections go straight into `texts/`.
+- `python -X utf8 tools/look.py <id> <out.png>` checks a built text in a browser at both widths.
+
 ## Text format
 
 ```
