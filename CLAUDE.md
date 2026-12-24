@@ -21,6 +21,7 @@ title: دعا برای مرزبانان
 subtitle: دعای بیست‌وهفتم صحیفهٔ سجادیه
 arabic_title: (optional)
 kind: quran | dua | ziyarat | khutba | hadith | poem | other
+from: از + the infallible it comes from | one sentence on how that is known (required for dua, ziyarat, khutba, hadith; write «منسوب به …» or «گویندهٔ آن معلوم نیست» when that is the truth)
 source: sources/<id>.txt
 credit: where the text came from, who translated it, whether it was reviewed
 ---

@@ -18,6 +18,7 @@ TOOLS = Path(__file__).resolve().parent
 KINDS = {"quran": "سوره‌های قرآن", "dua": "دعاها", "ziyarat": "زیارت‌ها", "khutba": "خطبه‌ها",
          "hadith": "حدیث‌ها", "poem": "شعرها", "other": "متن‌های دیگر"}
 REQUIRED = ("title", "subtitle", "kind", "source", "credit")
+SPOKEN = ("dua", "ziyarat", "khutba", "hadith")  # these must say which infallible they come from
 # Letters, harakat and Quranic marks: everything whose change would alter the text itself.
 CHARS = "\u0621-\u065f\u066e-\u06d3\u06d5-\u06dc\u06df-\u06e8\u06ea-\u06ed\u08d3-\u08ff"
 AYAH = re.compile(r"\s*\(([0-9۰-۹٠-٩]+)\)")
@@ -92,6 +93,9 @@ def load(path):
     errors += [f"front matter: '{k}' is missing" for k in REQUIRED if not meta.get(k)]
     if meta.get("kind") not in KINDS:
         errors.append(f"front matter: kind must be one of {', '.join(KINDS)}")
+    who, bar, how = meta.get("from", "").partition(" | ")
+    if meta.get("kind") in SPOKEN and not (who and how):
+        errors.append("front matter: 'from: who | how we know' is missing")
     if errors:
         return None, errors
     source = "\n".join(l for l in read(ROOT / meta["source"]).splitlines()
@@ -114,6 +118,7 @@ def load(path):
             errors.append(f"box '{box['title']}': no added punctuation inside Quranic text")
         out.append({"title": box["title"], "lines": lines})
     return {"id": path.stem, **{k: meta.get(k, "") for k in ("title", "subtitle", "arabic_title", "kind", "credit")},
+            "from": who, "how": how,
             "boxes": out, "count": len(a)}, errors
 
 

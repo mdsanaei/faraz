@@ -64,6 +64,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .home li div { flex: 1; }
 .home li b { display: block; font-size: 1.15rem; font-weight: 650; }
 .home li span { color: var(--soft); font-size: .9rem; }
+.home li .who { display: block; color: var(--lapis); }
 .home li .n { white-space: nowrap; }
 .home input { width: 100%; font: inherit; color: inherit; padding: .65rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .home .count { margin: 2rem 0 -1rem; color: var(--soft); }
@@ -85,6 +86,9 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .head { text-align: center; padding: 2.5rem 0 1rem; }
 .head h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); font-weight: 750; line-height: 1.5; margin: 0; }
 .head p { margin: 0; color: var(--soft); }
+.head .who { max-width: 34rem; margin: .7rem auto 0; }
+.head .who b { display: block; color: var(--lapis); font-weight: 650; }
+.head .who span { font-size: .92rem; }
 .head .orig { font: 400 1.5rem/2.1 Matn, serif; color: var(--rubric); }
 .toc { max-width: 44rem; margin: 1rem auto 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .toc summary { padding: .7rem 1.25rem; cursor: pointer; font-weight: 600; }
@@ -206,6 +210,7 @@ const GUIDE = {
     ['انطباق معنایی', 'ترجمهٔ هر بند درست روبه‌روی همان بند آمده است و در گوشی زیر آن. برای یافتن معنای یک جمله لازم نیست در یک پاراگراف بلند بگردید.'],
     ['معنای واژه‌های دشوار', 'زیر واژه‌های دشوار خط‌چین است. با لمس هر کدام، معنایش همان‌جا باز می‌شود.'],
     ['بندهای تکرارشونده به رنگ سرخ', 'صلوات‌ها، بسم‌الله و بندهایی که در متن تکرار می‌شوند سرخ‌اند تا ساختار متن با یک نگاه دیده شود.'],
+    ['گویندهٔ هر دعا', 'در فهرست و در آغاز هر دعا و زیارت آمده است که از کدام معصوم رسیده و این نسبت بر چه پایه‌ای است. اگر گوینده معلوم نباشد یا دربارهٔ او اختلاف باشد، همان نوشته شده است.'],
     ['متن عربی مقابله‌شده', 'واژه‌ها و حرکت‌های متن عربی پیش از هر انتشار، خودکار با متن منبع سنجیده می‌شود. نام منبع در پایان هر متن آمده است.'],
   ],
   'خواندن': [
@@ -278,7 +283,7 @@ function library() {
   const list = el('div');
   const group = (label, items, note) => items.length ? [el('h2', {}, label), el('ul', {}, ...items.map(t =>
     el('li', {}, el('a', { href: '#/' + t.id },
-      el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle)),
+      el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle), t.from ? el('span', { className: 'who' }, t.from) : null),
       el('span', { className: 'n' }, note(t))))))] : [];
   const size = t => fa(t.boxes.length) + ' فراز';
   const found = (t, hits, words) => {
@@ -294,7 +299,7 @@ function library() {
     const key = plain(query), words = key.split(' ').filter(Boolean);
     if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent(), reached),
       ...Object.entries(kinds).flatMap(([kind, label]) => group(label, texts.filter(t => t.kind === kind), size)));
-    const names = texts.filter(t => plain(`${t.title} ${t.subtitle} ${t.arabic_title}`).search(pattern(words)) >= 0);
+    const names = texts.filter(t => plain(`${t.title} ${t.subtitle} ${t.arabic_title} ${t.from}`).search(pattern(words)) >= 0);
     const hits = find(words), where = texts.filter(t => hits.some(r => r.t === t));
     list.replaceChildren(...group('در نام متن‌ها', names, size),
       ...(hits.length ? [el('p', { className: 'count', role: 'status' }, `${fa(hits.length)} بند در ${fa(where.length)} متن`)] : []),
@@ -353,6 +358,7 @@ function reader(t) {
     el('nav', { className: 'bar' }, el('div', {}, el('a', { className: 'back', href: '#/' }, 'فهرست'), nightButton(), only, minus, plus)),
     el('main', {},
       el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),
+        t.from ? el('p', { className: 'who' }, el('b', {}, t.from), el('span', {}, t.how)) : null,
         t.arabic_title ? el('p', { className: 'orig', lang: 'ar' }, t.arabic_title) : null),
       el('details', { className: 'toc' }, el('summary', {}, fa(t.boxes.length) + ' فراز در این متن'),
         el('ol', {}, ...t.boxes.map((b, i) => el('li', {}, el('a', { href: `#/${t.id}/${i + 1}`, onclick: e => { e.preventDefault(); jump(i + 1); } }, el('span', { className: 'num' }, fa(i + 1)), b.title))))),
