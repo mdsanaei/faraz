@@ -35,10 +35,13 @@ from faraz import CHARS, PREFIX, ROOT, read
 
 MARKS = "\u064b-\u065f\u0670\u06d6-\u06ed"
 ONES = "اول دوم سوم چهارم پنجم ششم هفتم هشتم نهم دهم یازدهم دوازدهم سیزدهم چهاردهم پانزدهم شانزدهم هفدهم هجدهم نوزدهم".split()
-TENS = {20: ("بیستم", "بیست"), 30: ("سی‌ام", "سی"), 40: ("چهلم", "چهل"), 50: ("پنجاهم", "پنجاه")}
+TENS = {20: ("بیستم", "بیست"), 30: ("سی‌ام", "سی"), 40: ("چهلم", "چهل"), 50: ("پنجاهم", "پنجاه"),
+        60: ("شصتم", "شصت"), 70: ("هفتادم", "هفتاد"), 80: ("هشتادم", "هشتاد"), 90: ("نودم", "نود")}
 
 
 def ordinal(n):
+    if n >= 100:
+        return f"صد و {ordinal(n - 100)}" if n > 100 else "صدم"
     if n < 20:
         return ONES[n - 1]
     last, stem = TENS[n // 10 * 10]
@@ -109,7 +112,8 @@ def section(text, ends):
     return m[0] if m else ""
 
 
-def surah(tid, n):
+def surah(tid, n, only=0):
+    """A whole surah, or the one verse `only` of it."""
     def get(url):
         return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read())
     def norm(t):
@@ -129,16 +133,20 @@ def surah(tid, n):
         return [re.sub(r"^(.)([\u064b-\u0650\u0670]*)\u0651", r"\1\2", w) for w in t.split()]
     wording = sum([bare(w) for w in plain(x)] != [bare(w) for w in plain(y)] for x, y in zip(verses, other))
     vowels = [(i, u, v) for i, (x, y) in enumerate(zip(verses, other), 1) for u, v in zip(plain(x), plain(y)) if u != v]
+    if only:
+        assert not [v for v in vowels if v[0] == only] and bare(verses[only - 1]).split() == bare(" ".join(plain(other[only - 1]))).split(), "differs on quran.com"
+        basmala, wording = "", 0
     print(f"cross-check quran.com: {len(verses)} verses, there {len(other)}; {wording} with a wording difference; {len(vowels)} vowel differences")
     for v in vowels[:12]:
         print("  ", *v)
     fa = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
-    text = "\n".join([basmala] * bool(basmala) + [f"{v} ({str(i).translate(fa)})" for i, v in enumerate(verses, 1)])
+    text = "\n".join([basmala] * bool(basmala) + [f"{v} ({str(i).translate(fa)})" for i, v in enumerate(verses, 1) if only in (0, i)])
     (ROOT / "sources" / f"{tid}.txt").write_text(
         f"# source: https://tanzil.net/ (Simple text, through api.alquran.cloud)\n# cross-checked {date.today()}: quran.com ({wording} wording differences)\n{text}\n",
         encoding="utf-8", newline="\n")
     for i, v in enumerate(verses, 1):
-        print(i, " ".join(bare(v).split()))
+        if only in (0, i):
+            print(1 if only else i, " ".join(bare(v).split()))
 
 
 def numbered(tid, text):
@@ -150,9 +158,9 @@ def numbered(tid, text):
 
 
 def fetch(tid, urls):
-    m = re.fullmatch(r"quran-(\d+)", tid)
+    m = re.fullmatch(r"quran-(\d+)(?:-(\d+))?", tid)
     if m:
-        return surah(tid, int(m[1]))
+        return surah(tid, int(m[1]), int(m[2] or 0))
     m = re.fullmatch(r"sahifa-(\d+)", tid)
     if m and not urls:
         n = int(m[1])

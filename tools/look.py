@@ -34,7 +34,7 @@ with sync_playwright() as p:
             bad += (n := page.evaluate(LEVEL))
             print(f"{page.locator('.band').count()} rows, {n} not level; {page.locator('.w').count()} words with a meaning")
         else:
-            page.evaluate("scrollTo({top: document.querySelectorAll('.band')[14].getBoundingClientRect().top + scrollY - 60, behavior: 'instant'})")
+            page.evaluate("scrollTo({top: document.querySelectorAll('.band')[Math.min(14, document.querySelectorAll('.band').length >> 1)].getBoundingClientRect().top + scrollY - 60, behavior: 'instant'})")
             before = page.evaluate("where()")
             page.click(".back")
             page.locator(f".home a[href='#/{tid}']").first.click()
@@ -45,17 +45,24 @@ with sync_playwright() as p:
             page.wait_for_selector(".band")
             page.wait_for_timeout(200)
             moved.append(page.evaluate("where()"))
+            page.click(".more")  # on a phone the tools are behind one button
             page.click(".bar button:last-child")
             moved.append(page.evaluate("where()"))
             lost = sum(m is None or abs(sum(m) - sum(before)) > .1 for m in moved)
             if lost:
                 print("   before", before, "after", moved)
-            page.click(".top")
+            if page.locator(".top").is_visible():  # a short text has nowhere to scroll back from
+                page.click(".top")
+            else:
+                page.evaluate("scrollTo(0, 0)")
             page.wait_for_function("scrollY === 0")
             bad += lost
             print(f"reading place lost in {lost} of 3 cases (left and returned, reloaded, resized)")
+            if not page.locator(".tools").is_visible():
+                page.click(".more")
             while page.locator(".bar button:last-child").is_enabled():
                 page.click(".bar button:last-child")
+            page.click(".more")  # an open panel takes the first tap
             bad += (o := page.evaluate("Math.max(0, document.documentElement.scrollWidth - innerWidth)")) + (n := page.evaluate(POPS))
             print(f"phone: {o}px overflow, {n} meanings off screen")
         page.goto(URL.split("#")[0] + "#/")

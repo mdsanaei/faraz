@@ -1,0 +1,7 @@
+# source: https://tanzil.net/ (Simple text, through api.alquran.cloud)
+# cross-checked 2026-12-24: quran.com (0 wording differences)
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+قُلْ هُوَ اللَّهُ أَحَدٌ (۱)
+اللَّهُ الصَّمَدُ (۲)
+لَمْ يَلِدْ وَلَمْ يُولَدْ (۳)
+وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ (۴)

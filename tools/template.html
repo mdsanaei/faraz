@@ -64,7 +64,26 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .home li div { flex: 1; }
 .home li b { display: block; font-size: 1.15rem; font-weight: 650; }
 .home li span { color: var(--soft); font-size: .9rem; }
-.home li .who { display: block; color: var(--lapis); }
+.home li .who { color: var(--lapis); }
+.home li span + .who::before { content: "·"; color: var(--soft); margin-inline: .35rem; }
+.cat { margin-top: .6rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.cat summary { display: flex; align-items: center; gap: .7rem; padding: .7rem 1.25rem; cursor: pointer; list-style: none; font-size: 1.12rem; font-weight: 650; }
+.cat summary::-webkit-details-marker { display: none; }
+.cat summary::before { content: ""; width: .5rem; height: .5rem; border: solid var(--lapis); border-width: 0 0 2px 2px; transform: rotate(45deg); transition: transform .15s; }
+.cat[open] summary::before { transform: rotate(-45deg); }
+.cat summary:hover { background: var(--facing); }
+.cat summary:focus-visible { outline-offset: -3px; }
+.cat summary span { margin-inline-start: auto; color: var(--soft); font-size: .9rem; font-weight: 400; }
+.cat > p { margin: 0; padding: 0 1.25rem .6rem; color: var(--soft); font-size: .92rem; }
+.home .cat ul { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.home .cat li a, .home .last li a { padding-block: .55rem; }
+.home .cat li b, .home .last li b { font-size: 1.05rem; }
+.home .last li div span { display: none; }
+.home li .no { min-width: 1.7rem; text-align: center; color: var(--lapis); font-size: 1.05rem; font-weight: 650; }
+.home .cat .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1px; }
+.home .cat .grid li { border: 0; box-shadow: 0 0 0 1px var(--line); }
+.home .cat .grid a { gap: .5rem; padding: .45rem .8rem; height: 100%; }
+.home .cat .grid span:not(.no) { font-size: .82rem; }
 .home li .n { white-space: nowrap; }
 .home input { width: 100%; font: inherit; color: inherit; padding: .65rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .home .count { margin: 2rem 0 -1rem; color: var(--soft); }
@@ -79,7 +98,13 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 /* reader */
 .bar { position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
 .bar > div { max-width: 68rem; margin: auto; padding: .5rem clamp(.75rem, 3vw, 2rem); display: flex; align-items: center; gap: .4rem; }
-.bar .back { margin-inline-end: auto; color: var(--lapis); font-weight: 600; padding: .35rem 0; }
+.bar .back { color: var(--lapis); font-weight: 600; padding: .35rem 0; display: flex; align-items: center; gap: .35rem; }
+.bar .back svg { flex: none; }
+/* The number and title of the faraz being read stay here while the page moves. */
+.now { flex: 1; min-width: 0; padding-inline: .8rem; font-weight: 650; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.now .num { margin-inline-end: .4rem; }
+.tools { display: flex; gap: .4rem; }
+.bar .more { display: none; }
 .bar button { min-width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 .7rem; font-size: .9rem; }
 .bar button[aria-pressed=true] { background: var(--lapis); border-color: var(--lapis); color: var(--ground); }
 .bar button:disabled { opacity: .4; cursor: default; }
@@ -98,7 +123,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .num { color: var(--lapis); font-weight: 600; }
 .toc .num { min-width: 1.4em; }
 
-.faraz { margin-top: 2.75rem; scroll-margin-top: 4.5rem; }
+.faraz { margin-top: 2.75rem; scroll-margin-top: 4.2rem; }
 .faraz h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.7; margin: 0 0 .6rem; display: flex; gap: .55rem; padding-inline: .25rem; }
 /* The two cards are painted behind the rows, so each translation stays level with its own line. */
 .pair { position: relative; padding-block: .5rem; }
@@ -135,13 +160,49 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 #pop b { display: block; font: 400 1.5rem/1.9 Matn, serif; }
 
 @media (max-width: 720px) {
+  main { padding-inline: .7rem; }
+  .home { padding-top: 1rem; }
+  .home h1 { font-size: 3.1rem; }
+  .home > p { margin-bottom: .9rem; line-height: 1.75; font-size: .95rem; }
+  .home h2 { margin: 1.1rem 0 .35rem; }
+  .home li a, .cat summary { padding-inline: .9rem; }
+  .home li p { line-height: 1.75; }
+  .cat { margin-top: .45rem; }
+  .cat > p { padding-inline: .9rem; line-height: 1.7; }
+  .home .cat .grid { grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); }
+  .home .cat .grid a { padding-inline: .5rem; gap: .25rem; }
+  .home .cat .grid li b { font-size: .98rem; }
+
+  .bar > div { padding: .25rem .7rem; gap: 0; position: relative; }
+  .bar .back span { display: none; }
+  .bar .back { min-width: 2.2rem; height: 2.5rem; }
+  .now { padding-inline: .1rem .6rem; font-size: .98rem; line-height: 1.35; }
+  .bar button { height: 2.5rem; }
+  .bar .more { display: block; font: 400 1.3rem/1 Matn, serif; }
+  .tools { display: none; position: absolute; top: calc(100% + .35rem); inset-inline-end: .7rem; padding: .5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgb(0 0 0 / .16); }
+  .on .tools { display: flex; }
+
+  .head { padding: .9rem 0 .5rem; }
+  .head h1 { font-size: 1.5rem; }
+  .head p { line-height: 1.7; }
+  .head .who { margin-top: .3rem; }
+  .head .who span { font-size: .86rem; }
+  .toc { margin-top: .5rem; }
+  .toc summary { padding: .4rem .9rem; }
+  .toc ol { padding-inline: .9rem; }
+  .toc a { padding: .15rem 0; }
+  .faraz { margin-top: 1.3rem; scroll-margin-top: 3.3rem; }
+  .faraz h2 { font-size: 1.08rem; margin-bottom: .3rem; }
+
+  .pair { padding-block: .2rem; }
   .pair::before { width: 100%; }
   .pair::after { display: none; }
-  .band { grid-template-columns: 1fr; }
-  .ar { padding-bottom: 0; margin-inline: 1rem; }
-  .band > .fa, .band + .band > .fa { border-top: 0; }
-  .fa { margin: 0 1rem .8rem; padding: .3rem .8rem; background: var(--facing); border-radius: 10px; line-height: 1.95; }
-  .no-fa .ar { padding-bottom: .55rem; }
+  .band { grid-template-columns: 1fr; padding: .3rem .85rem .45rem; }
+  .band + .band::before { content: ""; position: absolute; top: 0; inset-inline: .85rem; border-top: 1px solid var(--line); }
+  .band > .ar, .band > .fa { border-top: 0; margin: 0; padding: 0; }
+  .ar { font-size: calc(1.55rem * var(--size)); line-height: 1.85; }
+  .fa { font-size: calc(.98rem * var(--size)); line-height: 1.75; color: var(--soft); }
+  .top { width: 2.6rem; height: 2.6rem; }
 }
 @media print {
   @page { size: A4; margin: 14mm 12mm; }
@@ -217,11 +278,13 @@ const GUIDE = {
     ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است.'],
     ['آوردن بند به بالای صفحه', 'هر بند را که لمس کنید، به بالای صفحه می‌آید و ادامهٔ متن زیر آن دیده می‌شود.'],
     ['نوار پیشرفت', 'نوار باریک کنار صفحه نشان می‌دهد چه اندازه از متن را خوانده‌اید و چه اندازه مانده است.'],
+    ['عنوان فراز، همیشه پیش چشم', 'شماره و عنوان فرازی که می‌خوانید بالای صفحه می‌ماند و با رفتن به فراز بعد عوض می‌شود.'],
     ['فهرست فرازها', 'در آغاز هر متن، عنوان همهٔ فرازها فهرست شده است و با لمس هر عنوان به همان فراز می‌روید.'],
     ['حالت شب', 'دکمهٔ ماه و خورشید رنگ صفحه را عوض می‌کند. تا وقتی آن را نزده‌اید، صفحه از تنظیم دستگاه شما پیروی می‌کند.'],
     ['اندازهٔ متن و نمایش عربی تنها', 'با «آ+» و «آ−» متن بزرگ و کوچک می‌شود و با «فقط عربی» ترجمه کنار می‌رود. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
   ],
   'دسترسی': [
+    ['کتابخانهٔ دسته‌بندی‌شده', 'سوره‌ها، صحیفهٔ سجادیه، دعاها، زیارت‌ها و حدیث‌ها هر کدام یک دسته‌اند و با لمس باز می‌شوند. دسته‌ای که باز کرده‌اید، دفعهٔ بعد هم باز است. سوره‌هایی که در یک عمل با هم خوانده می‌شوند نیز به ترتیب خود کنار هم آمده‌اند.'],
     ['جست‌وجو در همهٔ متن‌ها', 'هر واژهٔ فارسی یا عربی را می‌توانید در نام‌ها، متن‌ها و ترجمه‌ها بجویید. نوشتن حرکت‌ها لازم نیست، و هر نتیجه شما را به همان بند می‌برد.'],
     ['نصب روی گوشی و کار بدون اینترنت', 'فراز مانند یک برنامه روی گوشی نصب می‌شود و پس از نخستین بار، بدون اینترنت هم باز می‌شود.'],
     ['چاپ', 'هر متن را می‌توانید از مرورگر چاپ کنید یا به شکل PDF نگه دارید. متن و ترجمه در چاپ هم روبه‌روی هم می‌مانند.'],
@@ -278,10 +341,17 @@ function reached(t) {
   return `فراز ${fa(n)} از ${fa(t.boxes.length)}`;
 }
 
+// Texts read together, in their order, each with how many times it is read.
+const SETS = [{
+  title: 'سوره‌های اعمال ام داوود',
+  note: 'نیمهٔ رجب، پس از نماز ظهر و عصر، به همین ترتیب خوانده می‌شود و پس از آن دعای ام داوود می‌آید. ترتیب از ویکی‌شیعه است.',
+  items: [['quran-1', '۱۰۰ بار'], ['quran-112', '۱۰۰ بار'], ['quran-2-255', '۱۰ بار'],
+    ...[6, 17, 18, 31, 36, 37, 41, 42, 44, 48, 56, 67, 68].map(n => ['quran-' + n]), ...Array.from({ length: 31 }, (_, i) => ['quran-' + (84 + i)])],
+}];
 function library() {
   document.title = 'فراز';
   const list = el('div');
-  const group = (label, items, note) => items.length ? [el('h2', {}, label), el('ul', {}, ...items.map(t =>
+  const group = (label, items, note, className = '') => items.length ? [el('h2', {}, label), el('ul', { className }, ...items.map(t =>
     el('li', {}, el('a', { href: '#/' + t.id },
       el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle), t.from ? el('span', { className: 'who' }, t.from) : null),
       el('span', { className: 'n' }, note(t))))))] : [];
@@ -295,10 +365,37 @@ function library() {
     } }, `${fa(hits.length - 3)} جای دیگر در این متن`)));
     return [el('h2', {}, t.title), ul];
   };
+  let open = [];
+  try { open = JSON.parse(store.get('open', '[]')); } catch { /* unreadable: all closed */ }
+  const link = (t, ...parts) => el('li', {}, el('a', { href: '#/' + t.id }, ...parts));
+  const number = t => +t.id.split('-')[1], no = t => el('span', { className: 'no' }, fa(number(t)));
+  const row = t => link(t, el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle), t.from ? el('span', { className: 'who' }, t.from) : null));
+  const numbered = t => link(t, no(t), el('div', {}, el('b', {}, t.title)));
+  const surah = t => link(t, no(t), el('div', {}, el('b', {}, t.title.replace('سورهٔ ', ''))));
+  const step = ([id, times]) => { const t = texts.find(t => t.id === id); return link(t, el('div', {}, el('b', {}, t.title.replace('سورهٔ ', '')), times ? el('span', {}, times) : null)); };
+  // One closed row for each category; what the reader opened stays open the next time.
+  const category = (label, items, draw, note, grid) => {
+    if (!items.length) return null;
+    const box = el('details', { className: 'cat', open: open.includes(label) }, el('summary', {}, label, el('span', {}, fa(items.length))),
+      note ? el('p', {}, note) : null, el('ul', { className: grid ? 'grid' : '' }, ...items.map(draw)));
+    box.addEventListener('toggle', () => {
+      open = open.filter(l => l !== label).concat(box.open ? label : []);
+      store.set('open', JSON.stringify(open));
+    });
+    return box;
+  };
+  const shelves = () => {
+    const sahifa = t => t.id.startsWith('sahifa-');
+    return Object.entries(kinds).flatMap(([kind, label]) => {
+      const items = texts.filter(t => t.kind === kind && !sahifa(t));
+      if (kind === 'quran') return [category(label, items, surah, '', true), ...SETS.map(s => category(s.title, s.items.filter(([id]) => texts.some(t => t.id === id)), step, s.note, true))];
+      if (kind === 'dua') return [category('صحیفهٔ سجادیه', texts.filter(sahifa), numbered, 'دعاهای امام سجاد علیه‌السلام، با شمارهٔ هر دعا در صحیفه'), category(label, items, row)];
+      return [category(label, items, row)];
+    }).filter(Boolean);
+  };
   const draw = () => {
     const key = plain(query), words = key.split(' ').filter(Boolean);
-    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent(), reached),
-      ...Object.entries(kinds).flatMap(([kind, label]) => group(label, texts.filter(t => t.kind === kind), size)));
+    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent().slice(0, 3), reached, 'last'), el('h2', {}, 'کتابخانه'), ...shelves());
     const names = texts.filter(t => plain(`${t.title} ${t.subtitle} ${t.arabic_title} ${t.from}`).search(pattern(words)) >= 0);
     const hits = find(words), where = texts.filter(t => hits.some(r => r.t === t));
     list.replaceChildren(...group('در نام متن‌ها', names, size),
@@ -354,8 +451,13 @@ function reader(t) {
   const minus = tool('آ−', 'متن کوچک‌تر', () => { size--; refresh(); });
   const plus = tool('آ+', 'متن بزرگ‌تر', () => { size++; refresh(); });
   const only = tool('فقط عربی', 'نمایش متن بدون ترجمه', () => { showFa = !showFa; refresh(); });
+  const back = el('a', { className: 'back', href: '#/', 'aria-label': 'فهرست' }, el('span', {}, 'فهرست'));
+  back.insertAdjacentHTML('afterbegin', '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>');
+  const more = tool('آ', 'اندازهٔ متن، ترجمه و حالت شب', () => more.setAttribute('aria-expanded', more.closest('.bar').classList.toggle('on')));
+  more.classList.add('more'); more.setAttribute('aria-expanded', 'false');
+  now.dataset.at = '';
   app.replaceChildren(
-    el('nav', { className: 'bar' }, el('div', {}, el('a', { className: 'back', href: '#/' }, 'فهرست'), nightButton(), only, minus, plus)),
+    el('nav', { className: 'bar' }, el('div', {}, back, now, more, el('div', { className: 'tools' }, nightButton(), only, minus, plus))),
     el('main', {},
       el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),
         t.from ? el('p', { className: 'who' }, el('b', {}, t.from), el('span', {}, t.how)) : null,
@@ -368,15 +470,25 @@ function reader(t) {
           el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), el('div', { className: 'fa' }, l.fa)))))),
       el('p', { className: 'credit' }, t.credit)),
     toTop);
-  refresh();
+  refresh(); heading();
+}
+const now = el('div', { className: 'now' });
+function heading() {
+  if (!current || !now.isConnected) return;
+  const line = now.closest('.bar').getBoundingClientRect().bottom + 48;
+  const n = [...document.querySelectorAll('.faraz')].filter(f => f.getBoundingClientRect().top < line).length, at = current.id + n;
+  if (now.dataset.at === at) return;
+  now.dataset.at = at;
+  now.replaceChildren(...(n ? [el('span', { className: 'num' }, fa(n)), current.boxes[n - 1].title] : [current.title]));
 }
 
 /* ---------- reading place: kept as row + part of the row, so it survives a new text size or a turned phone ---------- */
-const LINE = 72; // just under the sticky bar
+const line = () => (document.querySelector('.bar')?.getBoundingClientRect().height ?? 64) + 8; // just under the sticky bar
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 const toTop = el('button', { type: 'button', className: 'top', title: 'ابتدای متن', 'aria-label': 'ابتدای متن', hidden: true, onclick: () => scrollTo({ top: 0, behavior: motion() }) });
 toTop.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17V3M4 9l6-6 6 6"/></svg>';
 function where() {
+  const LINE = line();
   const rows = [...document.querySelectorAll('.band')], i = rows.findIndex(b => b.getBoundingClientRect().bottom > LINE);
   if (i < 0) return rows.length ? [rows.length - 1, 1] : null;
   const r = rows[i].getBoundingClientRect();
@@ -384,8 +496,11 @@ function where() {
 }
 // The last rows can only reach the top when there is enough page below them.
 function room(top) {
-  const main = document.querySelector('main'), missing = Math.ceil(top + innerHeight - root.scrollHeight);
-  if (missing > 0) main.style.setProperty('--room', parseFloat(getComputedStyle(main).paddingBottom) + missing + 'px');
+  const main = document.querySelector('main');
+  for (let i = 0; i < 2; i++) { // twice: a text shorter than the screen hides part of what is missing the first time
+    const missing = Math.ceil(top + innerHeight - root.scrollHeight);
+    if (missing > 0) main.style.setProperty('--room', parseFloat(getComputedStyle(main).paddingBottom) + missing + 'px');
+  }
   return top;
 }
 /* A tapped row moves up under the bar; the first row of a faraz brings its title along. */
@@ -398,7 +513,7 @@ function go(place) {
   const row = place && document.querySelectorAll('.band')[place[0]];
   if (!row) return;
   const r = row.getBoundingClientRect();
-  scrollTo({ top: room(r.top + scrollY + r.height * place[1] - LINE), behavior: 'instant' });
+  scrollTo({ top: room(r.top + scrollY + r.height * place[1] - line()), behavior: 'instant' });
 }
 const jump = n => document.getElementById('f' + n)?.scrollIntoView();
 function remember() { if (current) store.set('place-' + current.id, JSON.stringify(where())); }
@@ -421,7 +536,7 @@ addEventListener('resize', progress);
 let timer = 0;
 addEventListener('scroll', () => {
   toTop.hidden = scrollY < innerHeight;
-  progress();
+  progress(); heading();
   if (!timer) timer = setTimeout(() => { timer = 0; remember(); }, 250);
 }, { passive: true });
 addEventListener('pagehide', remember);
@@ -441,6 +556,8 @@ function show(w) {
   pop.style.top = (below ? r.bottom + 6 : r.top - height - 6) + scrollY + 'px';
 }
 document.addEventListener('click', e => {
+  const bar = document.querySelector('.bar.on');
+  if (bar && !e.composedPath().some(n => n.matches?.('.tools, .more'))) { bar.classList.remove('on'); bar.querySelector('.more').setAttribute('aria-expanded', 'false'); return; }
   const w = e.target.closest('.w');
   if (w && w !== active) return show(w);
   if (e.target.closest('#pop')) return;

@@ -1,0 +1,6 @@
+# source: https://tanzil.net/ (Simple text, through api.alquran.cloud)
+# cross-checked 2026-12-24: quran.com (0 wording differences)
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ (۱)
+فَصَلِّ لِرَبِّكَ وَانْحَرْ (۲)
+إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ (۳)
