@@ -48,6 +48,12 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .home li span { color: var(--soft); font-size: .9rem; }
 .home li .n { white-space: nowrap; }
 .home input { width: 100%; font: inherit; color: inherit; padding: .65rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.home .count { margin: 2rem 0 -1rem; color: var(--soft); }
+.home li p { margin: 0; line-height: 1.95; }
+.home li .a { font: 400 1.45rem/2 Matn, serif; }
+.home mark { background: none; color: var(--rubric); font-weight: 650; }
+.home li button { width: 100%; border: 0; background: none; color: var(--lapis); padding: .8rem 1.25rem; text-align: start; }
+.home li button:hover { background: var(--facing); }
 .install { margin-top: 2.5rem; color: var(--soft); font-size: .9rem; }
 .install button { display: block; margin-bottom: .5rem; background: var(--lapis); color: var(--ground); border: 0; border-radius: 10px; padding: .55rem 1.2rem; font-size: 1rem; font-weight: 600; }
 
@@ -83,6 +89,8 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .ar { font-family: Matn, serif; font-size: calc(1.72rem * var(--size)); line-height: 2.05; }
 .fa { font-size: calc(1.04rem * var(--size)); line-height: 2.05; align-self: stretch; display: flex; align-items: center; }
 .open .ar, .open .fa { color: var(--rubric); }
+/* The row a search result opened, until another row is tapped. */
+.found { box-shadow: inset 4px 0 var(--rubric); }
 .w { cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: underline dotted var(--lapis); text-decoration-thickness: 2px; text-underline-offset: .42em; text-decoration-skip-ink: none; border-radius: 4px; }
 .w:hover, .w[aria-expanded=true] { color: var(--lapis); }
 .ayah { color: var(--lapis); white-space: nowrap; }
@@ -149,27 +157,77 @@ function el(tag, props, ...kids) {
 /* ---------- library ---------- */
 let installEvent = null;
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const plain = s => s.replace(/[\u064b-\u065f\u0670\u200c]/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا');
+// Search ignores vowels, punctuation, half-spaces and the Arabic or Persian form of a letter.
+const SAME = { 'ي': 'ی', 'ى': 'ی', 'ئ': 'ی', 'ك': 'ک', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ؤ': 'و', 'ة': 'ه', 'ۀ': 'ه' };
+const SKIP = /[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u200c-\u200f،؛:؟!.«»"()[\]﴿﴾]/;
+const plain = s => [...s].map(c => SKIP.test(c) ? '' : SAME[c] || c).join('').replace(/\s+/g, ' ').trim();
+const pattern = words => new RegExp(words.map(w => w.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&')).join(' ?'), 'g');
+let rows = null, query = '', homeTop = 0;
+const everyRow = () => rows ??= texts.flatMap(t => t.boxes.flatMap((b, i) => b.lines.map((l, j) => {
+  const ar = l.ar.map(p => typeof p === 'string' ? p : p.ayah ? '' : p[0]).join('');
+  return { t, ar, fa: l.fa, at: `#/${t.id}/${i + 1}/${j + 1}`, keys: [plain(ar), plain(l.fa)] };
+})));
+function find(words) {
+  const phrase = words.join('').length > 1 ? pattern(words) : null;
+  if (!phrase) return [];
+  const whole = everyRow().filter(r => r.keys.some(k => k.search(phrase) >= 0));
+  return whole.length || words.length < 2 ? whole : everyRow().filter(r => r.keys.some(k => words.every(w => k.includes(w))));
+}
+function marked(text, words) {
+  let key = ''; const from = [];
+  [...text].forEach((c, i) => { if (!SKIP.test(c)) { key += SAME[c] || c; from.push(i); } });
+  let spots = [...key.matchAll(pattern(words))];
+  if (!spots.length && words.every(w => key.includes(w))) spots = words.flatMap(w => [...key.matchAll(pattern([w]))]).sort((a, b) => a.index - b.index);
+  const out = []; let end = 0;
+  for (const m of spots) {
+    const a = from[m.index], b = from[m.index + m[0].length] ?? text.length;
+    if (a >= end) { out.push(text.slice(end, a), el('mark', {}, text.slice(a, b).trimEnd())); end = a + text.slice(a, b).trimEnd().length; }
+  }
+  return [...out, text.slice(end)];
+}
+function recent() {
+  try { return JSON.parse(store.get('recent', '[]')).map(id => texts.find(t => t.id === id)).filter(Boolean); } catch { return []; }
+}
+function reached(t) {
+  let row = 0;
+  try { row = JSON.parse(store.get('place-' + t.id, 'null'))?.[0] ?? 0; } catch { /* unreadable: the beginning */ }
+  const n = t.boxes.findIndex(b => (row -= b.lines.length) < 0) + 1 || 1;
+  return `فراز ${fa(n)} از ${fa(t.boxes.length)}`;
+}
 
 function library() {
   document.title = 'فراز';
   const list = el('div');
-  const draw = q => {
-    const hits = texts.filter(t => plain(t.title + ' ' + t.subtitle + ' ' + t.arabic_title).includes(plain(q.trim())));
-    list.replaceChildren(...Object.entries(kinds).flatMap(([kind, label]) => {
-      const items = hits.filter(t => t.kind === kind);
-      return items.length ? [el('h2', {}, label), el('ul', {}, ...items.map(t =>
-        el('li', {}, el('a', { href: '#/' + t.id },
-          el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle)),
-          el('span', { className: 'n' }, fa(t.boxes.length) + ' فراز')))))] : [];
-    }));
-    if (!hits.length) list.append(el('p', {}, 'متنی با این نام پیدا نشد.'));
+  const group = (label, items, note) => items.length ? [el('h2', {}, label), el('ul', {}, ...items.map(t =>
+    el('li', {}, el('a', { href: '#/' + t.id },
+      el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle)),
+      el('span', { className: 'n' }, note(t))))))] : [];
+  const size = t => fa(t.boxes.length) + ' فراز';
+  const found = (t, hits, words) => {
+    const item = r => el('li', {}, el('a', { href: r.at }, el('div', {},
+      el('p', { className: 'a', lang: 'ar' }, ...marked(r.ar, words)), el('p', {}, ...marked(r.fa, words)))));
+    const ul = el('ul', {}, ...hits.slice(0, 3).map(item));
+    if (hits.length > 3) ul.append(el('li', {}, el('button', { type: 'button', onclick: e => {
+      const more = hits.slice(3).map(item); e.target.parentNode.replaceWith(...more); more[0].firstChild.focus();
+    } }, `${fa(hits.length - 3)} جای دیگر در این متن`)));
+    return [el('h2', {}, t.title), ul];
   };
-  draw('');
+  const draw = () => {
+    const key = plain(query), words = key.split(' ').filter(Boolean);
+    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent(), reached),
+      ...Object.entries(kinds).flatMap(([kind, label]) => group(label, texts.filter(t => t.kind === kind), size)));
+    const names = texts.filter(t => plain(`${t.title} ${t.subtitle} ${t.arabic_title}`).search(pattern(words)) >= 0);
+    const hits = find(words), where = texts.filter(t => hits.some(r => r.t === t));
+    list.replaceChildren(...group('در نام متن‌ها', names, size),
+      ...(hits.length ? [el('p', { className: 'count', role: 'status' }, `${fa(hits.length)} بند در ${fa(where.length)} متن`)] : []),
+      ...where.flatMap(t => found(t, hits.filter(r => r.t === t), words)));
+    if (!names.length && !hits.length) list.append(el('p', { className: 'count', role: 'status' }, 'چیزی پیدا نشد. واژهٔ کوتاه‌تر یا شکل دیگری از آن را امتحان کنید.'));
+  };
+  draw();
   app.replaceChildren(el('main', {}, el('div', { className: 'home' },
     el('h1', {}, 'فراز'),
     el('p', {}, 'متن‌های عربی، فراز به فراز، با ترجمهٔ فارسی روبه‌روی هر بند. معنی واژه‌های خط‌چین‌دار با لمس آن‌ها دیده می‌شود.'),
-    texts.length > 5 ? el('input', { type: 'search', placeholder: 'جست‌وجوی نام دعا یا سوره', 'aria-label': 'جست‌وجو در فهرست', oninput: e => draw(e.target.value) }) : null,
+    el('input', { type: 'search', value: query, placeholder: 'جست‌وجو در نام‌ها، متن عربی و ترجمه', 'aria-label': 'جست‌وجو در نام‌ها، متن عربی و ترجمه', oninput: e => { query = e.target.value; draw(); } }),
     list, install())));
 }
 function install() {
@@ -247,10 +305,10 @@ function room(top) {
   return top;
 }
 /* A tapped row moves up under the bar; the first row of a faraz brings its title along. */
-function raise(row) {
+function raise(row, behavior = motion()) {
   const target = row.previousElementSibling ? row : row.closest('.faraz');
   const bar = document.querySelector('.bar').getBoundingClientRect().height;
-  scrollTo({ top: room(target.getBoundingClientRect().top + scrollY - bar - 4), behavior: motion() });
+  scrollTo({ top: room(target.getBoundingClientRect().top + scrollY - bar - 4), behavior });
 }
 function go(place) {
   const row = place && document.querySelectorAll('.band')[place[0]];
@@ -294,7 +352,7 @@ document.addEventListener('click', e => {
   // A tap that closes a meaning, or ends a text selection, does only that.
   const row = !active && getSelection().isCollapsed && e.target.closest('.band');
   hide();
-  if (row) raise(row);
+  if (row) { document.querySelector('.found')?.classList.remove('found'); raise(row); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') hide();
@@ -302,15 +360,23 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('resize', hide);
 
-/* ---------- addresses: #/<text>/<faraz> ---------- */
+/* ---------- addresses: #/<text>/<faraz>/<row> ---------- */
 function route() {
   hide(); remember();
-  const [, id, n] = location.hash.split('/');
+  const [, id, n, line] = location.hash.split('/');
   const t = texts.find(t => t.id === id);
-  if (!t) { current = null; library(); scrollTo({ top: 0, behavior: 'instant' }); return; }
-  if (current !== t) { current = t; reader(t); if (!n) resume(t); }
+  if (!t) { current = null; library(); scrollTo({ top: query ? homeTop : 0, behavior: 'instant' }); return; }
+  if (current !== t) {
+    if (!current) homeTop = scrollY;
+    current = t; reader(t); if (!n) resume(t);
+    store.set('recent', JSON.stringify([t, ...recent().filter(r => r !== t)].slice(0, 5).map(r => r.id)));
+  }
   // A shared link opens at its box once; after that the reader's own place counts.
-  if (n) { jump(n); history.replaceState(null, '', '#/' + t.id); }
+  if (n) {
+    const row = line && document.getElementById('f' + n)?.querySelectorAll('.band')[line - 1];
+    if (row) { row.classList.add('found'); raise(row, 'instant'); } else jump(n);
+    history.replaceState(null, '', '#/' + t.id);
+  }
 }
 // The fonts are inside this file. Laying out after they are ready keeps every jump and reading place exact.
 Promise.allSettled(['Matn', 'Vazirmatn'].map(f => document.fonts.load('1em ' + f, 'ا'))).then(() => {

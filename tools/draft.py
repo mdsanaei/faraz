@@ -80,6 +80,26 @@ def clauses(text):
     return [c.strip() for c in re.findall(r"[^،؛.:؟!\n]+[،؛.:؟!]*", text) if c.strip(" ،؛.:؟!")]
 
 
+def tidy(text, others):
+    """Undo typing slips of web pages. Letters and vowels stay; words are separated only where another page separates them."""
+    text = re.sub(r" +([،؛.:؟!﴾])", r"\1", text.replace("ـ", "")).replace("﴿ ", "﴿")
+    text = re.sub(r"(^|\s)وَ (?=[\u0621-\u064a])", r"\1وَ", text, flags=re.M)
+    pairs, singles, split = set(), set(), []
+    for o in others:
+        b = [bare(w) for w in o]
+        pairs.update(zip(b, b[1:]))
+        singles.update(b)
+    def cut(m):
+        w = m[0]
+        for n in (2, 3):
+            head = re.match(f"(?:[\u0621-\u064a][{MARKS}]*){{{n}}}", w)
+            if head and bare(w) not in singles and (bare(head[0]), bare(w[head.end():])) in pairs:
+                split.append(bare(w))
+                return head[0] + " " + w[head.end():]
+        return w
+    return re.sub(f"[{CHARS}]+", cut, text), split
+
+
 def surah(tid, n):
     def get(url):
         return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read())
@@ -140,6 +160,9 @@ def fetch(tid, urls):
         heading = arabic.pop(0).strip("() ")
     # A paragraph number left inside the text, "7)", is the web page's, not the author's.
     text = re.sub(r"[،؛.]?\s*\(?\d+\s*\)\s*", ". ", "\n".join(arabic)).lstrip(". ")
+    text, split = tidy(text, [tokens(" ".join(l for l in p.splitlines() if is_arabic(l))) for p in pages[1:]])
+    if split:
+        print("separated:", *split)
     base = tokens(text)
     notes = []
     for url, p in zip(urls[1:], pages[1:]):
@@ -167,6 +190,7 @@ def fetch(tid, urls):
         notes.append(f"{host} ({len(diffs)} wording differences)")
     path = ROOT / "sources" / f"{tid}.txt"
     path.write_text(f"# source: {urls[0]}\n# cross-checked {date.today()}: {', '.join(notes) or 'not yet'}\n"
+                    + (f"# corrected: words written together were separated as on the other page: {'، '.join(split)}\n" if split else "")
                     + (f"# heading: {heading}\n" if heading else "") + text + "\n", encoding="utf-8", newline="\n")
     print(f"saved {path.relative_to(ROOT)}; heading: {bare(heading)}\n")
     for i, c in numbered(tid, text):

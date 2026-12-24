@@ -1,6 +1,6 @@
 """Check a built text in a real browser and take one picture: python -X utf8 tools/look.py <id> <out.png>
 
-Checks: the reading place comes back after leaving, rows level with each other, a tapped row goes to the top (with the title when it is the first), no sideways scroll at the largest size, every meaning opens on screen, no errors.
+Checks: the reading place comes back after leaving, rows level with each other, a tapped row goes to the top (with the title when it is the first), the text heads the recent list and is found by its Arabic and its translation, no sideways scroll at the largest size, every meaning opens on screen, no errors.
 """
 import io
 import sys
@@ -37,7 +37,7 @@ with sync_playwright() as p:
             page.evaluate("scrollTo({top: document.querySelectorAll('.band')[14].getBoundingClientRect().top + scrollY - 60, behavior: 'instant'})")
             before = page.evaluate("where()")
             page.click(".back")
-            page.click(f".home a[href='#/{tid}']")
+            page.locator(f".home a[href='#/{tid}']").first.click()
             page.wait_for_timeout(200)
             moved = [page.evaluate("where()")]
             page.wait_for_timeout(300)
@@ -58,6 +58,22 @@ with sync_playwright() as p:
                 page.click(".bar button:last-child")
             bad += (o := page.evaluate("Math.max(0, document.documentElement.scrollWidth - innerWidth)")) + (n := page.evaluate(POPS))
             print(f"phone: {o}px overflow, {n} meanings off screen")
+        page.goto(URL.split("#")[0] + "#/")
+        page.wait_for_selector(".home input")
+        first = page.locator(".home li a").first.get_attribute("href")
+        missed = first != "#/" + tid
+        for key in (0, 1):  # the longest row of the text, looked up by its Arabic and then by its translation
+            at, words = page.evaluate("([id, k]) => { const r = everyRow().filter(r => r.t.id === id).sort((a, b) => b.ar.length - a.ar.length)[0]; return [r.at, r.keys[k].split(' ').slice(0, 5).join(' ')] }", [tid, key])
+            page.fill(".home input", words)
+            page.locator(f".home a[href='{at}']").first.click()
+            page.wait_for_selector(".found")
+            top = page.evaluate("(() => { const b = document.querySelector('.found'); return (b.previousElementSibling ? b : b.closest('.faraz')).getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom })()")
+            missed += not 0 <= top <= 8
+            page.click(".back")
+            page.wait_for_selector(".home mark")
+            missed += page.input_value(".home input") != words
+        bad += missed
+        print(f"{width}px: {int(missed)} of 5 search and recent checks failed")
     browser.close()
 desk, phone = shots
 phone = phone.crop((0, 0, 360, min(phone.height, desk.height)))
