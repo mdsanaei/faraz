@@ -8,6 +8,7 @@ Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes 
 - `python -X utf8 tools/faraz.py` verifies and builds; `... check` only verifies. It refuses to build when one word or vowel differs from the source, a line has no translation, or a listed word is not in its box.
 
 - `python -X utf8 tools/draft.py` with no arguments explains the short way to add a text: `fetch` numbers the clauses of the source, a draft refers to them by number, `make` fills in the vocalised Arabic. Nobody retypes Arabic. `drafts/` is not in git; later corrections go straight into `texts/`.
+- The guide page (`#/guide`) is the `GUIDE` object in `tools/template.html`. When a reader-facing feature is added or changed, update it in the same commit.
 - `python -X utf8 tools/look.py <id> <out.png>` checks a built text in a browser at both widths.
 
 - `بازبینی-ترجمه‌ها.md` is the one list of translations that need the owner's review, across all texts. Whenever a text is added or changed, compare the doubtful lines with published translations, settle what they settle, and add the rest there in the same commit: next free number (numbers are never reused), one decision table per item, count and date at the top updated. When the owner answers, change `texts/` and move the item to the settled table.

@@ -63,7 +63,7 @@ with sync_playwright() as p:
         first = page.locator(".home li a").first.get_attribute("href")
         missed = first != "#/" + tid
         for key in (0, 1):  # the longest row of the text, looked up by its Arabic and then by its translation
-            at, words = page.evaluate("([id, k]) => { const r = everyRow().filter(r => r.t.id === id).sort((a, b) => b.ar.length - a.ar.length)[0]; return [r.at, r.keys[k].split(' ').slice(0, 5).join(' ')] }", [tid, key])
+            at, words = page.evaluate("([id, k]) => { const r = everyRow().filter(r => r.t.id === id).sort((a, b) => b.ar.length - a.ar.length)[0]; return [r.at, r.keys[k].split(' ').slice(0, 12).join(' ')] }", [tid, key])
             page.fill(".home input", words)
             page.locator(f".home a[href='{at}']").first.click()
             page.wait_for_selector(".found")

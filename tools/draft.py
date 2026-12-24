@@ -6,7 +6,8 @@
     python -X utf8 tools/draft.py make sahifa-14             drafts/<id>.txt -> texts/<id>.md
 
 `fetch` saves sources/<id>.txt and prints its clauses without vowels. A published translation, when the page has
-one, goes to drafts/<id>.fa.txt to check against. In a surah a clause is a verse, and 0 is the basmala.
+one, goes to drafts/<id>.fa.txt to check against. A url may end in "#first words...last words" (no vowels) to take
+one part of a long page. In a surah a clause is a verse, and 0 is the basmala.
 A draft consumes the clauses in order; each line says only where it ENDS:
 
     title: ...                front matter, as in texts/ (source, arabic_title and credit are filled in)
@@ -163,7 +164,7 @@ def fetch(tid, urls):
     lines = [l.strip() for l in pages[0].splitlines()]
     arabic = [arabic_letters(l) for l in lines if is_arabic(l)]
     if not arabic:
-        sys.exit(f"No vocalised Arabic at {urls[0]} {pages[0][:80] if pages[0][0] == '!' else ''}")
+        sys.exit(f"No vocalised Arabic at {urls[0]} {pages[0][:80] if pages[0][:1] == '!' else ''}")
     heading = ""
     if arabic[0].startswith("("):
         heading = arabic.pop(0).strip("() ")
