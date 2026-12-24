@@ -100,6 +100,14 @@ def tidy(text, others):
     return re.sub(f"[{CHARS}]+", cut, text), split
 
 
+def section(text, ends):
+    """The part of a long page from the first to the last given words, written without vowels: "سلام الله الكامل...كشف كربتي"."""
+    first, last = ("".join(r"[\s،؛.]+" if c == " " else f"[{ {'ا': 'اأإآ', 'ي': 'يى'}.get(c, c) }][{MARKS}\u200c]*" for c in e.strip()) for e in ends.split("..."))
+    text = "\n".join(arabic_letters(l) for l in text.splitlines())
+    m = re.search(first + ".*?" + last, text, re.S)
+    return m[0] if m else ""
+
+
 def surah(tid, n):
     def get(url):
         return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read())
@@ -150,7 +158,8 @@ def fetch(tid, urls):
         urls = [f"https://www.beytoote.com/sahifa/sahifa-trans/ayati{n}.html",
                 f"https://fa.wikishia.net/view/دعای_{ordinal(n).replace(' ', '_')}_صحیفه_سجادیه"]
     with ThreadPoolExecutor() as pool:
-        pages = list(pool.map(page, urls))
+        pages = list(pool.map(lambda u: page(u.split("#")[0]), urls))
+    pages = [section(p, u.split("#")[1]) if "#" in u else p for u, p in zip(urls, pages)]
     lines = [l.strip() for l in pages[0].splitlines()]
     arabic = [arabic_letters(l) for l in lines if is_arabic(l)]
     if not arabic:
@@ -189,7 +198,7 @@ def fetch(tid, urls):
                     print(f"   vowels: source '{x}' / there '{y}'")
         notes.append(f"{host} ({len(diffs)} wording differences)")
     path = ROOT / "sources" / f"{tid}.txt"
-    path.write_text(f"# source: {urls[0]}\n# cross-checked {date.today()}: {', '.join(notes) or 'not yet'}\n"
+    path.write_text(f"# source: {urls[0].split('#')[0]}\n# cross-checked {date.today()}: {', '.join(notes) or 'not yet'}\n"
                     + (f"# corrected: words written together were separated as on the other page: {'، '.join(split)}\n" if split else "")
                     + (f"# heading: {heading}\n" if heading else "") + text + "\n", encoding="utf-8", newline="\n")
     print(f"saved {path.relative_to(ROOT)}; heading: {bare(heading)}\n")

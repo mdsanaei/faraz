@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>فراز</title>
 <meta name="description" content="دعاها، سوره‌ها و متن‌های عربی، فراز به فراز با ترجمهٔ فارسی روبه‌رو">
-<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10151f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1f6">
+<script>
+// Day or night: the reader's own choice, otherwise the device's. Set before the first paint.
+const night = matchMedia('(prefers-color-scheme: dark)');
+function theme(choice) {
+  const dark = (choice || (night.matches ? 'dark' : 'light')) === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#10151f' : '#eef1f6';
+}
+try { theme(localStorage.getItem('faraz-theme')); } catch { theme(); }
+</script>
 <meta name="apple-mobile-web-app-title" content="فراز">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -19,11 +28,9 @@
   --line: #d3dae7; --lapis: #23479b; --rubric: #b0361f; --pop: #18202e; --pop-ink: #f4f6fb;
   --size: 1; color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #10151f; --card: #1a2130; --facing: #141b2a; --ink: #e8ecf5; --soft: #9ca8c0;
-    --line: #2b3447; --lapis: #93b1f5; --rubric: #f08e76; --pop: #e8ecf5; --pop-ink: #18202e; color-scheme: dark;
-  }
+:root[data-theme=dark] {
+  --ground: #10151f; --card: #1a2130; --facing: #141b2a; --ink: #e8ecf5; --soft: #9ca8c0;
+  --line: #2b3447; --lapis: #93b1f5; --rubric: #f08e76; --pop: #e8ecf5; --pop-ink: #18202e; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -35,6 +42,17 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 
 /* library */
 .home { max-width: 44rem; margin: auto; padding-top: clamp(2.5rem, 9vh, 5rem); }
+.home header { display: flex; align-items: center; gap: .5rem; }
+.home header h1 { margin-inline-end: auto; }
+.home header a, .home header button { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 .9rem; font-size: .95rem; }
+.home header button, .bar .night { padding: 0; }
+.night { display: grid; place-items: center; }
+.home dl { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.home dl div { padding: .9rem 1.25rem; }
+.home dl div + div { border-top: 1px solid var(--line); }
+.home dt { font-size: 1.1rem; font-weight: 650; }
+.home dd { margin: 0; color: var(--soft); }
+.home h1.page { font: 750 1.9rem/1.6 Vazirmatn, sans-serif; color: var(--ink); }
 .home h1 { font: 400 4.5rem/1.3 Matn, serif; color: var(--lapis); margin: 0; }
 .home > p { margin: 0 0 2rem; color: var(--soft); max-width: 34rem; }
 .home h2 { font-size: 1rem; font-weight: 600; color: var(--soft); margin: 2.5rem 0 .5rem; }
@@ -117,7 +135,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 }
 @media print {
   @page { size: A4; margin: 14mm 12mm; }
-  :root { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
+  :root, :root[data-theme] { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html { font-size: 10.5pt; }
   .bar, .toc, .top, #pop { display: none !important; }
@@ -152,6 +170,59 @@ function el(tag, props, ...kids) {
   for (const [k, v] of Object.entries(props || {})) k in n ? n[k] = v : n.setAttribute(k, v);
   n.append(...kids.filter(k => k != null));
   return n;
+}
+
+/* ---------- day and night ---------- */
+const MOON = 'M15.5 12.2A6.5 6.5 0 0 1 7.8 4.5a6.5 6.5 0 1 0 7.7 7.7z', SUN = 'M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4';
+function nightButton() {
+  const b = el('button', { type: 'button', className: 'night' });
+  const draw = () => {
+    const dark = root.dataset.theme === 'dark', name = dark ? 'حالت روز' : 'حالت شب';
+    b.title = name; b.setAttribute('aria-label', name);
+    b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dark ? SUN : MOON}"/></svg>`;
+  };
+  b.onclick = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    // Choosing what the device already shows goes back to following the device.
+    store.set('theme', (next === 'dark') === night.matches ? '' : next);
+    theme(next); draw();
+  };
+  b.redraw = draw; draw();
+  return b;
+}
+night.addEventListener('change', () => { theme(store.get('theme', '')); document.querySelector('.night')?.redraw(); });
+
+/* ---------- guide ---------- */
+const GUIDE = {
+  'متن و معنا': [
+    ['فرازبندی معنایی، کلی و جزئی', 'هر متن به چند فراز تقسیم شده است و هر فراز یک موضوع و یک عنوان دارد. درون هر فراز هم بندهای کوچک‌تر از هم جدا شده‌اند، به‌طوری که هر بند یک معنا را برساند.'],
+    ['ویرگول‌گذاری', 'جای مکث و پایان جمله‌ها در دعاها و زیارت‌ها با نشانه روشن شده است تا متن درست و با معنا خوانده شود. در سوره‌های قرآن هیچ نشانه‌ای افزوده نشده و شکستن سطرها همین کار را می‌کند.'],
+    ['انطباق معنایی', 'ترجمهٔ هر بند درست روبه‌روی همان بند آمده است و در گوشی زیر آن. برای یافتن معنای یک جمله لازم نیست در یک پاراگراف بلند بگردید.'],
+    ['معنای واژه‌های دشوار', 'زیر واژه‌های دشوار خط‌چین است. با لمس هر کدام، معنایش همان‌جا باز می‌شود.'],
+    ['بندهای تکرارشونده به رنگ سرخ', 'صلوات‌ها، بسم‌الله و بندهایی که در متن تکرار می‌شوند سرخ‌اند تا ساختار متن با یک نگاه دیده شود.'],
+    ['متن عربی مقابله‌شده', 'واژه‌ها و حرکت‌های متن عربی پیش از هر انتشار، خودکار با متن منبع سنجیده می‌شود. نام منبع در پایان هر متن آمده است.'],
+  ],
+  'خواندن': [
+    ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است.'],
+    ['آوردن بند به بالای صفحه', 'هر بند را که لمس کنید، به بالای صفحه می‌آید و ادامهٔ متن زیر آن دیده می‌شود.'],
+    ['فهرست فرازها', 'در آغاز هر متن، عنوان همهٔ فرازها فهرست شده است و با لمس هر عنوان به همان فراز می‌روید.'],
+    ['حالت شب', 'دکمهٔ ماه و خورشید رنگ صفحه را عوض می‌کند. تا وقتی آن را نزده‌اید، صفحه از تنظیم دستگاه شما پیروی می‌کند.'],
+    ['اندازهٔ متن و نمایش عربی تنها', 'با «آ+» و «آ−» متن بزرگ و کوچک می‌شود و با «فقط عربی» ترجمه کنار می‌رود. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
+  ],
+  'دسترسی': [
+    ['جست‌وجو در همهٔ متن‌ها', 'هر واژهٔ فارسی یا عربی را می‌توانید در نام‌ها، متن‌ها و ترجمه‌ها بجویید. نوشتن حرکت‌ها لازم نیست، و هر نتیجه شما را به همان بند می‌برد.'],
+    ['نصب روی گوشی و کار بدون اینترنت', 'فراز مانند یک برنامه روی گوشی نصب می‌شود و پس از نخستین بار، بدون اینترنت هم باز می‌شود.'],
+    ['چاپ', 'هر متن را می‌توانید از مرورگر چاپ کنید یا به شکل PDF نگه دارید. متن و ترجمه در چاپ هم روبه‌روی هم می‌مانند.'],
+    ['بی‌تبلیغ و بی‌حساب کاربری', 'برای خواندن نه ثبت‌نام لازم است و نه پرداخت. جای خواندن و انتخاب‌های شما فقط در دستگاه خودتان نگه داشته می‌شود.'],
+  ],
+};
+function guide() {
+  document.title = 'راهنما | فراز';
+  app.replaceChildren(el('main', {}, el('div', { className: 'home' },
+    el('header', {}, el('h1', { className: 'page' }, 'راهنمای فراز'), el('a', { href: '#/' }, 'فهرست'), nightButton()),
+    ...Object.entries(GUIDE).flatMap(([label, items]) => [el('h2', {}, label),
+      el('dl', {}, ...items.map(([name, text]) => el('div', {}, el('dt', {}, name), el('dd', {}, text))))]),
+    el('p', { className: 'count' }, 'ترجمه‌ها هنوز به بازبینی کارشناس نرسیده است.'))));
 }
 
 /* ---------- library ---------- */
@@ -225,7 +296,7 @@ function library() {
   };
   draw();
   app.replaceChildren(el('main', {}, el('div', { className: 'home' },
-    el('h1', {}, 'فراز'),
+    el('header', {}, el('h1', {}, 'فراز'), el('a', { href: '#/guide' }, 'راهنما'), nightButton()),
     el('p', {}, 'متن‌های عربی، فراز به فراز، با ترجمهٔ فارسی روبه‌روی هر بند. معنی واژه‌های خط‌چین‌دار با لمس آن‌ها دیده می‌شود.'),
     el('input', { type: 'search', value: query, placeholder: 'جست‌وجو در نام‌ها، متن عربی و ترجمه', 'aria-label': 'جست‌وجو در نام‌ها، متن عربی و ترجمه', oninput: e => { query = e.target.value; draw(); } }),
     list, install())));
@@ -238,7 +309,7 @@ function install() {
   if (/iPhone|iPad/.test(navigator.userAgent)) return el('div', { className: 'install' }, 'برای نصب روی آیفون، در Safari دکمهٔ Share و سپس Add to Home Screen را بزنید.');
   return null;
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (!current) library(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (document.querySelector('.home input')) library(); });
 
 /* ---------- reader ---------- */
 let current = null;
@@ -272,7 +343,7 @@ function reader(t) {
   const plus = tool('آ+', 'متن بزرگ‌تر', () => { size++; refresh(); });
   const only = tool('فقط عربی', 'نمایش متن بدون ترجمه', () => { showFa = !showFa; refresh(); });
   app.replaceChildren(
-    el('nav', { className: 'bar' }, el('div', {}, el('a', { className: 'back', href: '#/' }, 'فهرست'), only, minus, plus)),
+    el('nav', { className: 'bar' }, el('div', {}, el('a', { className: 'back', href: '#/' }, 'فهرست'), nightButton(), only, minus, plus)),
     el('main', {},
       el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),
         t.arabic_title ? el('p', { className: 'orig', lang: 'ar' }, t.arabic_title) : null),
@@ -365,6 +436,7 @@ function route() {
   hide(); remember();
   const [, id, n, line] = location.hash.split('/');
   const t = texts.find(t => t.id === id);
+  if (id === 'guide') { current = null; guide(); scrollTo({ top: 0, behavior: 'instant' }); return; }
   if (!t) { current = null; library(); scrollTo({ top: query ? homeTop : 0, behavior: 'instant' }); return; }
   if (current !== t) {
     if (!current) homeTop = scrollY;
