@@ -1,10 +1,12 @@
 """Add a text without retyping any Arabic.
 
     python -X utf8 tools/draft.py fetch sahifa-14            source page, cross-check, numbered clauses
+    python -X utf8 tools/draft.py fetch quran-36             a surah (Tanzil text, checked against quran.com)
     python -X utf8 tools/draft.py fetch <id> <url> [<url>]   the same for any page that has the vocalised text
     python -X utf8 tools/draft.py make sahifa-14             drafts/<id>.txt -> texts/<id>.md
 
-`fetch` saves sources/<id>.txt and prints its clauses without vowels, plus a published translation to check against.
+`fetch` saves sources/<id>.txt and prints its clauses without vowels. A published translation, when the page has
+one, goes to drafts/<id>.fa.txt to check against. In a surah a clause is a verse, and 0 is the basmala.
 A draft consumes the clauses in order; each line says only where it ENDS:
 
     title: ...                front matter, as in texts/ (source, arabic_title and credit are filled in)
@@ -18,6 +20,7 @@ A draft consumes the clauses in order; each line says only where it ENDS:
 """
 import difflib
 import html
+import json
 import re
 import sys
 import unicodedata
@@ -56,6 +59,13 @@ def page(url):
     return unicodedata.normalize("NFC", re.sub(r"[ \t\xa0]+", " ", re.sub("[\u200e\u200f\u00ad]", "", t)))
 
 
+def arabic_letters(t):
+    """Undo Persian keyboards: ک and ی, and a final ى that is really a ya."""
+    t = re.sub(f"ی(?![{MARKS}{CHARS}])", lambda m: "ى" if t[m.start() - 1] == "\u064e" else "ي", t.replace("ک", "ك"))
+    t = t.replace("ی", "ي")
+    return re.sub("(?<=\u0650)ى(?!\u0670)|(?<=\u0650\u0651)ى(?!\u0670)|(?<=\u0651\u0650)ى(?!\u0670)|ى(?=[\u064b-\u0652])", "ي", t)
+
+
 def is_arabic(line):
     return len(re.findall(f"[{MARKS}]", line)) > .25 * len(line)
 
@@ -66,10 +76,53 @@ def tokens(text):
 
 
 def clauses(text):
-    return [c.strip() for c in re.findall(r"[^،؛.:؟!]+[،؛.:؟!]*", text) if c.strip()]
+    return [c.strip() for c in re.findall(r"[^،؛.:؟!\n]+[،؛.:؟!]*", text) if c.strip(" ،؛.:؟!")]
+
+
+def surah(tid, n):
+    def get(url):
+        return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read())
+    def norm(t):
+        return unicodedata.normalize("NFC", t.replace("\ufeff", "")).strip()
+    with ThreadPoolExecutor() as pool:
+        a, b = pool.map(get, [f"https://api.alquran.cloud/v1/surah/{n}/quran-simple",
+                              f"https://api.quran.com/api/v4/quran/verses/imlaei?chapter_number={n}"])
+    verses = [norm(v["text"]) for v in a["data"]["ayahs"]]
+    other = [norm(v["text_imlaei"]) for v in b["verses"]]
+    basmala = ""
+    if n not in (1, 9):
+        basmala, verses[0] = " ".join(verses[0].split()[:4]), " ".join(verses[0].split()[4:])
+        assert bare(basmala) == "بسم الله الرحمن الرحيم", basmala
+    # quran.com also writes the assimilation signs of tajwid (a shadda on the first letter, no sukun on a silent nun).
+    def plain(t):
+        t = re.sub(r"[\u06d6-\u06ed]", "", t).replace("\u0652", "")
+        return [re.sub(r"^(.)([\u064b-\u0650\u0670]*)\u0651", r"\1\2", w) for w in t.split()]
+    wording = sum([bare(w) for w in plain(x)] != [bare(w) for w in plain(y)] for x, y in zip(verses, other))
+    vowels = [(i, u, v) for i, (x, y) in enumerate(zip(verses, other), 1) for u, v in zip(plain(x), plain(y)) if u != v]
+    print(f"cross-check quran.com: {len(verses)} verses, there {len(other)}; {wording} with a wording difference; {len(vowels)} vowel differences")
+    for v in vowels[:12]:
+        print("  ", *v)
+    fa = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+    text = "\n".join([basmala] * bool(basmala) + [f"{v} ({str(i).translate(fa)})" for i, v in enumerate(verses, 1)])
+    (ROOT / "sources" / f"{tid}.txt").write_text(
+        f"# source: https://tanzil.net/ (Simple text, through api.alquran.cloud)\n# cross-checked {date.today()}: quran.com ({wording} wording differences)\n{text}\n",
+        encoding="utf-8", newline="\n")
+    for i, v in enumerate(verses, 1):
+        print(i, " ".join(bare(v).split()))
+
+
+def numbered(tid, text):
+    """[(clause number, clause)]; a surah is counted by verse, with the basmala as 0."""
+    if tid.startswith("quran-"):
+        lines = [l for l in text.splitlines() if l.strip()]
+        return list(enumerate(lines, 1 if re.search(r"\d\)$", lines[0]) else 0))
+    return list(enumerate(clauses(text), 1))
 
 
 def fetch(tid, urls):
+    m = re.fullmatch(r"quran-(\d+)", tid)
+    if m:
+        return surah(tid, int(m[1]))
     m = re.fullmatch(r"sahifa-(\d+)", tid)
     if m and not urls:
         n = int(m[1])
@@ -78,7 +131,7 @@ def fetch(tid, urls):
     with ThreadPoolExecutor() as pool:
         pages = list(pool.map(page, urls))
     lines = [l.strip() for l in pages[0].splitlines()]
-    arabic = [l for l in lines if is_arabic(l)]
+    arabic = [arabic_letters(l) for l in lines if is_arabic(l)]
     if not arabic:
         sys.exit(f"No vocalised Arabic at {urls[0]} {pages[0][:80] if pages[0][0] == '!' else ''}")
     heading = ""
@@ -104,30 +157,33 @@ def fetch(tid, urls):
         print(f"cross-check {host}: {len(a)} words, {len(diffs)} wording differences")
         for _, i, j, k, l in diffs:
             print(f"   source '{' '.join(base[max(0, i - 1):j])[:80]}' / there '{' '.join(other[k:l])[:80]}'")
+        shown = 0
         # Vowels are compared only on words the other site did not damage by its Persian ی and ک.
         for tag, i, j, k, l in ops:
             for x, y in zip(base[i:j], other[k:l]) if tag == "equal" else ():
-                if x != y and not re.search("[یک]", y):
+                if x != y and not re.search("[یک]", y) and (shown := shown + 1) < 12:
                     print(f"   vowels: source '{x}' / there '{y}'")
         notes.append(f"{host} ({len(diffs)} wording differences)")
     path = ROOT / "sources" / f"{tid}.txt"
     path.write_text(f"# source: {urls[0]}\n# cross-checked {date.today()}: {', '.join(notes) or 'not yet'}\n"
                     + (f"# heading: {heading}\n" if heading else "") + text + "\n", encoding="utf-8", newline="\n")
     print(f"saved {path.relative_to(ROOT)}; heading: {bare(heading)}\n")
-    for i, c in enumerate(clauses(text), 1):
+    for i, c in numbered(tid, text):
         print(i, bare(c))
     # Everything from the site's own "latest news" list on is noise.
     lines = lines[:next((i for i, l in enumerate(lines) if l.startswith("تازه های")), None)]
     fa = [l for l in lines if not is_arabic(l) and len(l) > 60 and "ترجمه:" not in l]
-    print("\n" + "\n".join(fa)[:12000])
+    if fa:
+        (ROOT / "drafts").mkdir(exist_ok=True)
+        (ROOT / "drafts" / f"{tid}.fa.txt").write_text("\n".join(fa), encoding="utf-8")
 
 
 def make(tid):
     source = read(ROOT / "sources" / f"{tid}.txt")
     heading = "".join(re.findall(r"^# heading: (.*)", source, re.M))
-    parts = clauses("\n".join(l for l in source.splitlines() if not l.startswith("#")))
+    parts = numbered(tid, "\n".join(l for l in source.splitlines() if not l.startswith("#")))
     # words[i] = (clause number, word with its own punctuation)
-    stream = [(n, w) for n, c in enumerate(parts, 1) for w in c.split()]
+    stream = [(n, w) for n, c in parts for w in c.split()]
     pos, head, body, box, errors = 0, [], [], "", []
     for no, raw in enumerate(read(ROOT / "drafts" / f"{tid}.txt").splitlines(), 1):
         line = raw.strip()
@@ -137,10 +193,13 @@ def make(tid):
         if m:
             red, n, word, mark, fa = m[1] or "", int(m[2]), m[3], m[4], m[5]
             hits = [i for i in range(pos, len(stream)) if stream[i][0] == n
-                    and (not word or re.sub("[،؛.:؟!]", "", bare(stream[i][1])) == bare(word))]
+                    and (not word or re.sub("[،؛.:؟!()]", "", bare(stream[i][1])) == bare(word))]
             if not hits:
                 sys.exit(f"draft line {no}: '{raw[:40]}' ends before the text already used, or the word is not in clause {n}")
             end = hits[0] if word else hits[-1]
+            # A pause sign or a verse number belongs to the word before it.
+            while end + 1 < len(stream) and re.fullmatch(f"[{MARKS}]+|\\([۰-۹]+\\)", stream[end + 1][1]):
+                end += 1
             ar = " ".join(w for _, w in stream[pos:end + 1])
             pos = end + 1
             if mark:
