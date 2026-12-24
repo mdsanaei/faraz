@@ -15,6 +15,7 @@ A draft consumes the clauses in order; each line says only where it ENDS:
     3 = translation           clauses 2 and 3 together
     4/كلمه = translation      up to and including that word (no vowels needed) of clause 4
     4/كلمه، = translation     the same, and put this mark after it
+    4/كلمه*2 = translation    up to its second occurrence, counted from where the last line ended
     5. = translation          through clause 5, replacing its last mark with this one
     * كلمه: meaning           no vowels needed; may be several words
 """
@@ -189,14 +190,14 @@ def make(tid):
         line = raw.strip()
         if not line:
             continue
-        m = re.match(r"(! )?(\d+)(?:/([^\s=،؛.:؟]+))?([،؛.:؟]?)\s*=\s*(.+)", line)
+        m = re.match(r"(! )?(\d+)(?:/([^\s=،؛.:؟*]+)(?:\*(\d))?)?([،؛.:؟]?)\s*=\s*(.+)", line)
         if m:
-            red, n, word, mark, fa = m[1] or "", int(m[2]), m[3], m[4], m[5]
+            red, n, word, nth, mark, fa = m[1] or "", int(m[2]), m[3], int(m[4] or 1), m[5], m[6]
             hits = [i for i in range(pos, len(stream)) if stream[i][0] == n
                     and (not word or re.sub("[،؛.:؟!()]", "", bare(stream[i][1])) == bare(word))]
-            if not hits:
+            if len(hits) < nth:
                 sys.exit(f"draft line {no}: '{raw[:40]}' ends before the text already used, or the word is not in clause {n}")
-            end = hits[0] if word else hits[-1]
+            end = hits[nth - 1] if word else hits[-1]
             # A pause sign or a verse number belongs to the word before it.
             while end + 1 < len(stream) and re.fullmatch(f"[{MARKS}]+|\\([۰-۹]+\\)", stream[end + 1][1]):
                 end += 1
