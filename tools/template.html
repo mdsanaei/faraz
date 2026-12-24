@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فراز</title>
+<meta name="description" content="دعاها، سوره‌ها و متن‌های عربی، فراز به فراز با ترجمهٔ فارسی روبه‌رو">
+<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="فراز">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face { font-family: Matn; src: url(data:font/woff2;base64,__AR_FONT__) format("woff2"); }
+@font-face { font-family: Vazirmatn; font-weight: 100 900; src: url(data:font/woff2;base64,__FA_FONT__) format("woff2"); }
+:root {
+  --ground: #eef1f6; --card: #ffffff; --facing: #e3e9f4; --ink: #18202e; --soft: #56617a;
+  --line: #d3dae7; --lapis: #23479b; --rubric: #b0361f; --pop: #18202e; --pop-ink: #f4f6fb;
+  --size: 1; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #10151f; --card: #1a2130; --facing: #141b2a; --ink: #e8ecf5; --soft: #9ca8c0;
+    --line: #2b3447; --lapis: #93b1f5; --rubric: #f08e76; --pop: #e8ecf5; --pop-ink: #18202e; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 4.5rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1rem/1.9 Vazirmatn, Tahoma, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lapis); outline-offset: 3px; border-radius: 4px; }
+main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) calc(4rem + env(safe-area-inset-bottom)); }
+
+/* library */
+.home { max-width: 44rem; margin: auto; padding-top: clamp(2.5rem, 9vh, 5rem); }
+.home h1 { font: 400 4.5rem/1.3 Matn, serif; color: var(--lapis); margin: 0; }
+.home > p { margin: 0 0 2rem; color: var(--soft); max-width: 34rem; }
+.home h2 { font-size: 1rem; font-weight: 600; color: var(--soft); margin: 2.5rem 0 .5rem; }
+.home ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.home li + li { border-top: 1px solid var(--line); }
+.home li a { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; }
+.home li a:hover { background: var(--facing); }
+.home li a:focus-visible { outline-offset: -3px; }
+.home li div { flex: 1; }
+.home li b { display: block; font-size: 1.15rem; font-weight: 650; }
+.home li span { color: var(--soft); font-size: .9rem; }
+.home li .n { white-space: nowrap; }
+.home input { width: 100%; font: inherit; color: inherit; padding: .65rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.install { margin-top: 2.5rem; color: var(--soft); font-size: .9rem; }
+.install button { display: block; margin-bottom: .5rem; background: var(--lapis); color: var(--ground); border: 0; border-radius: 10px; padding: .55rem 1.2rem; font-size: 1rem; font-weight: 600; }
+
+/* reader */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.bar > div { max-width: 68rem; margin: auto; padding: .5rem clamp(.75rem, 3vw, 2rem); display: flex; align-items: center; gap: .4rem; }
+.bar .back { margin-inline-end: auto; color: var(--lapis); font-weight: 600; padding: .35rem 0; }
+.bar button { min-width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 .7rem; font-size: .9rem; }
+.bar button[aria-pressed=true] { background: var(--lapis); border-color: var(--lapis); color: var(--ground); }
+.bar button:disabled { opacity: .4; cursor: default; }
+.head { text-align: center; padding: 2.5rem 0 1rem; }
+.head h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); font-weight: 750; line-height: 1.5; margin: 0; }
+.head p { margin: 0; color: var(--soft); }
+.head .orig { font: 400 1.5rem/2.1 Matn, serif; color: var(--rubric); }
+.toc { max-width: 44rem; margin: 1rem auto 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.toc summary { padding: .7rem 1.25rem; cursor: pointer; font-weight: 600; }
+.toc ol { list-style: none; margin: 0; padding: 0 1.25rem 1rem; columns: 18rem; column-gap: 2rem; }
+.toc a { display: flex; gap: .6rem; padding: .3rem 0; break-inside: avoid; }
+.toc a:hover { color: var(--lapis); }
+.num { color: var(--lapis); font-weight: 600; }
+.toc .num { min-width: 1.4em; }
+
+.faraz { margin-top: 2.75rem; }
+.faraz h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.7; margin: 0 0 .6rem; display: flex; gap: .55rem; padding-inline: .25rem; }
+/* The two cards are painted behind the rows, so each translation stays level with its own line. */
+.pair { position: relative; padding-block: .5rem; }
+.pair::before, .pair::after { content: ""; position: absolute; inset-block: 0; width: calc(50% - 6px); border-radius: 14px; border: 1px solid var(--line); }
+.pair::before { inset-inline-start: 0; background: var(--card); }
+.pair::after { inset-inline-end: 0; background: var(--facing); }
+.band { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.ar, .fa { margin: 0 1.25rem; padding: .55rem 0; }
+.band + .band > * { border-top: 1px solid var(--line); }
+.ar { font-family: Matn, serif; font-size: calc(1.72rem * var(--size)); line-height: 2.05; }
+.fa { font-size: calc(1.04rem * var(--size)); line-height: 2.05; align-self: stretch; display: flex; align-items: center; }
+.open .ar, .open .fa { color: var(--rubric); }
+.w { cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: underline dotted var(--lapis); text-decoration-thickness: 2px; text-underline-offset: .42em; text-decoration-skip-ink: none; border-radius: 4px; }
+.w:hover, .w[aria-expanded=true] { color: var(--lapis); }
+.ayah { color: var(--lapis); white-space: nowrap; }
+.no-fa .fa, .no-fa .pair::after { display: none; }
+.no-fa .pair::before { width: 100%; }
+.no-fa .band { grid-template-columns: 1fr; }
+.no-fa .faraz { max-width: 46rem; margin-inline: auto; }
+.credit { margin-top: 3rem; color: var(--soft); font-size: .85rem; text-align: center; }
+
+#pop { position: absolute; z-index: 9; max-width: min(20rem, calc(100vw - 24px)); background: var(--pop); color: var(--pop-ink); border-radius: 12px; padding: .5rem 1rem .7rem; font-size: .98rem; line-height: 1.8; }
+#pop[hidden] { display: none; }
+#pop b { display: block; font: 400 1.5rem/1.9 Matn, serif; }
+
+@media (max-width: 720px) {
+  .pair::before { width: 100%; }
+  .pair::after { display: none; }
+  .band { grid-template-columns: 1fr; }
+  .ar { padding-bottom: 0; margin-inline: 1rem; }
+  .band > .fa, .band + .band > .fa { border-top: 0; }
+  .fa { margin: 0 1rem .8rem; padding: .3rem .8rem; background: var(--facing); border-radius: 10px; line-height: 1.95; }
+  .no-fa .ar { padding-bottom: .55rem; }
+}
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  :root { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html { font-size: 10.5pt; }
+  .bar, .toc, #pop { display: none !important; }
+  .head { padding-top: 0; }
+  .faraz { margin-top: 1rem; }
+  .faraz h2 { break-after: avoid; margin-bottom: .3rem; font-size: 1.1rem; }
+  .ar { font-size: calc(1.45rem * var(--size)); line-height: 1.75; padding: .2rem 0; }
+  .fa { font-size: calc(.95rem * var(--size)); line-height: 1.75; padding: .2rem 0; }
+  .pair { padding-block: .25rem; }
+  .band:first-child { break-after: avoid; }
+  .band { break-inside: avoid; }
+  .w { text-decoration: none; }
+  main { padding: 0; max-width: none; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="pop" role="status" hidden></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const { kinds, texts } = JSON.parse(document.getElementById('data').textContent);
+const app = document.getElementById('app'), pop = document.getElementById('pop'), root = document.documentElement;
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const store = {
+  get(k, d) { try { return localStorage.getItem('faraz-' + k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('faraz-' + k, v); } catch { /* private mode: the setting lasts for this visit */ } },
+};
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k in n ? n[k] = v : n.setAttribute(k, v);
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+
+/* ---------- library ---------- */
+let installEvent = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const plain = s => s.replace(/[\u064b-\u065f\u0670\u200c]/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا');
+
+function library() {
+  document.title = 'فراز';
+  const list = el('div');
+  const draw = q => {
+    const hits = texts.filter(t => plain(t.title + ' ' + t.subtitle + ' ' + t.arabic_title).includes(plain(q.trim())));
+    list.replaceChildren(...Object.entries(kinds).flatMap(([kind, label]) => {
+      const items = hits.filter(t => t.kind === kind);
+      return items.length ? [el('h2', {}, label), el('ul', {}, ...items.map(t =>
+        el('li', {}, el('a', { href: '#/' + t.id },
+          el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle)),
+          el('span', { className: 'n' }, fa(t.boxes.length) + ' فراز')))))] : [];
+    }));
+    if (!hits.length) list.append(el('p', {}, 'متنی با این نام پیدا نشد.'));
+  };
+  draw('');
+  app.replaceChildren(el('main', {}, el('div', { className: 'home' },
+    el('h1', {}, 'فراز'),
+    el('p', {}, 'متن‌های عربی، فراز به فراز، با ترجمهٔ فارسی روبه‌روی هر بند. معنی واژه‌های خط‌چین‌دار با لمس آن‌ها دیده می‌شود.'),
+    texts.length > 5 ? el('input', { type: 'search', placeholder: 'جست‌وجوی نام دعا یا سوره', 'aria-label': 'جست‌وجو در فهرست', oninput: e => draw(e.target.value) }) : null,
+    list, install())));
+}
+function install() {
+  if (standalone() || !location.protocol.startsWith('http')) return null;
+  if (installEvent) return el('div', { className: 'install' }, el('button', { onclick: async () => {
+    installEvent.prompt(); await installEvent.userChoice; installEvent = null; route();
+  } }, 'نصب روی دستگاه'), 'پس از نصب، بدون اینترنت هم باز می‌شود.');
+  if (/iPhone|iPad/.test(navigator.userAgent)) return el('div', { className: 'install' }, 'برای نصب روی آیفون، در Safari دکمهٔ Share و سپس Add to Home Screen را بزنید.');
+  return null;
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (!current) library(); });
+
+/* ---------- reader ---------- */
+let current = null;
+const SIZES = [.8, .9, 1, 1.15, 1.3, 1.5];
+let size = SIZES.indexOf(+store.get('size', 1)); if (size < 0) size = 2;
+let showFa = store.get('fa', '1') === '1';
+
+function settings() {
+  root.style.setProperty('--size', SIZES[size]);
+  root.classList.toggle('no-fa', !showFa);
+}
+function arabic(parts) {
+  return parts.map(p => {
+    if (typeof p === 'string') return p;
+    if (p.ayah) return el('span', { className: 'ayah' }, '\u00a0\u06dd' + p.ayah.replace(/[0-9۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩'[d >= '۰' ? d.charCodeAt(0) - 0x6f0 : +d]));
+    const w = el('span', { className: 'w', tabIndex: 0, role: 'button', 'aria-expanded': 'false' }, p[0]);
+    w.gloss = p; return w;
+  });
+}
+function reader(t) {
+  document.title = t.title + ' | فراز';
+  const tool = (label, name, fn) => el('button', { type: 'button', title: name, 'aria-label': name, onclick: fn }, label);
+  const refresh = () => {
+    settings(); hide();
+    minus.disabled = size === 0; plus.disabled = size === SIZES.length - 1;
+    only.setAttribute('aria-pressed', !showFa);
+    store.set('size', SIZES[size]); store.set('fa', showFa ? '1' : '0');
+  };
+  const minus = tool('آ−', 'متن کوچک‌تر', () => { size--; refresh(); });
+  const plus = tool('آ+', 'متن بزرگ‌تر', () => { size++; refresh(); });
+  const only = tool('فقط عربی', 'نمایش متن بدون ترجمه', () => { showFa = !showFa; refresh(); });
+  app.replaceChildren(
+    el('nav', { className: 'bar' }, el('div', {}, el('a', { className: 'back', href: '#/' }, 'فهرست'), only, minus, plus)),
+    el('main', {},
+      el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),
+        t.arabic_title ? el('p', { className: 'orig', lang: 'ar' }, t.arabic_title) : null),
+      el('details', { className: 'toc' }, el('summary', {}, fa(t.boxes.length) + ' فراز در این متن'),
+        el('ol', {}, ...t.boxes.map((b, i) => el('li', {}, el('a', { href: `#/${t.id}/${i + 1}` }, el('span', { className: 'num' }, fa(i + 1)), b.title))))),
+      ...t.boxes.map((b, i) => el('section', { className: 'faraz', id: 'f' + (i + 1) },
+        el('h2', {}, el('span', { className: 'num' }, fa(i + 1)), b.title),
+        el('div', { className: 'pair' }, ...b.lines.map(l => el('div', { className: 'band' + (l.open ? ' open' : '') },
+          el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), el('div', { className: 'fa' }, l.fa)))))),
+      el('p', { className: 'credit' }, t.credit)));
+  refresh();
+}
+
+/* ---------- word meanings ---------- */
+let active = null;
+function hide() { if (active) active.setAttribute('aria-expanded', 'false'); active = null; pop.hidden = true; }
+function show(w) {
+  hide(); active = w; w.setAttribute('aria-expanded', 'true');
+  pop.replaceChildren(el('b', { lang: 'ar' }, w.gloss[1]), w.gloss[2]);
+  pop.style.left = '0px'; pop.hidden = false;
+  const r = w.getClientRects()[0], width = pop.offsetWidth, height = pop.offsetHeight, view = root.clientWidth;
+  const below = r.bottom + 6 + height < innerHeight;
+  pop.style.left = Math.min(Math.max(12, r.left + r.width / 2 - width / 2), view - width - 12) + scrollX + 'px';
+  pop.style.top = (below ? r.bottom + 6 : r.top - height - 6) + scrollY + 'px';
+}
+document.addEventListener('click', e => {
+  const w = e.target.closest('.w');
+  if (w && w !== active) show(w); else if (!e.target.closest('#pop')) hide();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') hide();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.w')) { e.preventDefault(); e.target === active ? hide() : show(e.target); }
+});
+addEventListener('resize', hide);
+
+/* ---------- addresses: #/<text>/<faraz> ---------- */
+function route() {
+  hide();
+  const [, id, n] = location.hash.split('/');
+  const t = texts.find(t => t.id === id);
+  if (!t) { current = null; library(); scrollTo({ top: 0, behavior: 'instant' }); return; }
+  if (current !== t) { current = t; reader(t); scrollTo({ top: 0, behavior: 'instant' }); }
+  if (n) document.getElementById('f' + n)?.scrollIntoView();
+}
+addEventListener('hashchange', route);
+route();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
