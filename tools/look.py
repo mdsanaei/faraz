@@ -1,6 +1,6 @@
 """Check a built text in a real browser and take one picture: python -X utf8 tools/look.py <id> <out.png>
 
-Checks: the reading place comes back after leaving, rows level with each other, no sideways scroll at the largest size, every meaning opens on screen, no errors.
+Checks: the reading place comes back after leaving, rows level with each other, a tapped row goes to the top (with the title when it is the first), no sideways scroll at the largest size, every meaning opens on screen, no errors.
 """
 import io
 import sys
@@ -15,15 +15,21 @@ LEVEL = """[...document.querySelectorAll('.band')].filter(b => { const [a, f] = 
   return Math.abs(a.top - f.top) > 1 || Math.abs(a.bottom - f.bottom) > 1 }).length"""
 POPS = """() => { let n = 0; for (const w of document.querySelectorAll('.w')) { w.scrollIntoView({block: 'center', behavior: 'instant'}); w.click();
   const r = document.getElementById('pop').getBoundingClientRect(); if (!r.width || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) n++; w.click() } return n }"""
+RAISE = """() => { const bar = document.querySelector('.bar').getBoundingClientRect().bottom; let n = 0;
+  for (const b of document.querySelectorAll('.band')) { b.querySelector('.ar').click();
+    const t = (b.previousElementSibling ? b : b.closest('.faraz').querySelector('h2')).getBoundingClientRect().top - bar; if (t < 0 || t > 8) n++ } return n }"""
 with sync_playwright() as p:
     browser, errors, shots, bad = p.chromium.launch(), [], [], 0
     for width in (1100, 360):
-        page = browser.new_page(viewport={"width": width, "height": 800})
+        page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
         page.set_default_timeout(8000)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(URL)
         page.wait_for_selector(".band")
         shots.append(Image.open(io.BytesIO(page.screenshot(full_page=True))))
+        bad += (n := page.evaluate(RAISE))
+        print(f"{width}px: {n} tapped rows not at the top")
+        page.evaluate("scrollTo(0, 0)")
         if width > 720:
             bad += (n := page.evaluate(LEVEL))
             print(f"{page.locator('.band').count()} rows, {n} not level; {page.locator('.w').count()} words with a meaning")
