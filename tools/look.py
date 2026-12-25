@@ -1,6 +1,6 @@
 """Check a built text in a real browser and take one picture: python -X utf8 tools/look.py <id> <out.png>
 
-Checks: the reading place comes back after leaving, rows level with each other, a tapped row goes to the top (with the title when it is the first), the text heads the recent list and is found by its Arabic and its translation, no sideways scroll at the largest size, every meaning opens on screen, no errors.
+Checks: the reading place comes back after leaving, rows level with each other, a tapped row goes to the top, the text heads the recent list and is found by its Arabic and its translation, no sideways scroll at the largest size, every meaning opens on screen, no errors.
 """
 import io
 import sys
@@ -17,7 +17,7 @@ POPS = """() => { let n = 0; for (const w of document.querySelectorAll('.w')) { 
   const r = document.getElementById('pop').getBoundingClientRect(); if (!r.width || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) n++; w.click() } return n }"""
 RAISE = """() => { const bar = document.querySelector('.bar').getBoundingClientRect().bottom; let n = 0;
   for (const b of document.querySelectorAll('.band')) { b.querySelector('.ar').click();
-    const t = (b.previousElementSibling ? b : b.closest('.faraz').querySelector('h2')).getBoundingClientRect().top - bar; if (t < 0 || t > 8) n++ } return n }"""
+    const t = b.getBoundingClientRect().top - bar; if (t < 0 || t > 8) n++ } return n }"""
 with sync_playwright() as p:
     browser, errors, shots, bad = p.chromium.launch(), [], [], 0
     for width in (1100, 360):
@@ -74,7 +74,7 @@ with sync_playwright() as p:
             page.fill(".home input", words)
             page.locator(f".home a[href='{at}']").first.click()
             page.wait_for_selector(".found")
-            top = page.evaluate("(() => { const b = document.querySelector('.found'); return (b.previousElementSibling ? b : b.closest('.faraz')).getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom })()")
+            top = page.evaluate("(() => { const b = document.querySelector('.found'); return b.getBoundingClientRect().top - document.querySelector('.bar').getBoundingClientRect().bottom })()")
             missed += not 0 <= top <= 8
             page.click(".back")
             page.wait_for_selector(".home mark")

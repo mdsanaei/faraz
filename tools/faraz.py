@@ -6,6 +6,7 @@
 Format of texts/<id>.md is described in CLAUDE.md. Console output is English on purpose.
 """
 import base64
+import bisect
 import hashlib
 import json
 import re
@@ -15,13 +16,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = Path(__file__).resolve().parent
-KINDS = {"quran": "سوره‌های قرآن", "dua": "دعاها", "ziyarat": "زیارت‌ها", "khutba": "خطبه‌ها",
+KINDS = {"quran": "سوره‌های قرآن", "dua": "دعاها", "ziyarat": "زیارت‌ها", "nahj": "نهج‌البلاغه", "khutba": "خطبه‌ها",
          "hadith": "حدیث‌ها", "poem": "شعرها", "other": "متن‌های دیگر"}
 REQUIRED = ("title", "subtitle", "kind", "source", "credit")
-SPOKEN = ("dua", "ziyarat", "khutba", "hadith")  # these must say which infallible they come from
+SPOKEN = ("dua", "ziyarat", "nahj", "khutba", "hadith")  # these must say which infallible they come from
 # Letters, harakat and Quranic marks: everything whose change would alter the text itself.
 CHARS = "\u0621-\u065f\u066e-\u06d3\u06d5-\u06dc\u06df-\u06e8\u06ea-\u06ed\u08d3-\u08ff"
 AYAH = re.compile(r"\s*\(([0-9۰-۹٠-٩]+)\)")
+MUSHAF = json.loads((TOOLS / "mushaf.json").read_text(encoding="utf-8"))
 PREFIX = "(?:وَ|فَ)?(?:بِ|لِ|كَ)?"
 
 
@@ -117,9 +119,21 @@ def load(path):
         if meta["kind"] == "quran" and any(re.search("[،؛:.]", l["ar"]) for l in box["lines"]):
             errors.append(f"box '{box['title']}': no added punctuation inside Quranic text")
         out.append({"title": box["title"], "lines": lines})
+    if meta["kind"] == "quran" and not errors:
+        paginate(path.stem, out)
     return {"id": path.stem, **{k: meta.get(k, "") for k in ("title", "subtitle", "arabic_title", "kind", "credit")},
             "from": who, "how": how,
             "boxes": out, "count": len(a)}, errors
+
+
+def paginate(tid, boxes):
+    """Give each line of a surah its [page, juz] in the mushaf: those of the first verse number at or after it."""
+    sura, at = int(tid.split("-")[1]), None
+    for line in reversed([l for box in boxes for l in box["lines"]]):
+        ayah = next((int(p["ayah"]) for p in line["ar"] if isinstance(p, dict)), None)
+        if ayah:
+            at = [bisect.bisect(MUSHAF[k], [sura, ayah]) for k in ("pages", "juz")]
+        line["at"] = at
 
 
 def b64(path):

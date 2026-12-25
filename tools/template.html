@@ -100,8 +100,15 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .bar > div { max-width: 68rem; margin: auto; padding: .5rem clamp(.75rem, 3vw, 2rem); display: flex; align-items: center; gap: .4rem; }
 .bar .back { color: var(--lapis); font-weight: 600; padding: .35rem 0; display: flex; align-items: center; gap: .35rem; }
 .bar .back svg { flex: none; }
-/* The number and title of the faraz being read stay here while the page moves. */
-.now { flex: 1; min-width: 0; padding-inline: .8rem; font-weight: 650; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Where the reader is stays here while the page moves: the text (in a surah also juz and page), and under it the faraz. */
+.now { flex: 1; min-width: 0; padding-inline: .8rem; }
+.now div { display: flex; white-space: nowrap; color: var(--soft); font-size: .82rem; line-height: 1.5; }
+.now div span { overflow: hidden; text-overflow: ellipsis; }
+.now div .page { flex: none; border-radius: 6px; }
+.now div .page::before { content: "·"; margin-inline: .35rem; }
+.now .page.new { animation: turned 1.8s ease-out; }
+@keyframes turned { from { color: var(--lapis); background: color-mix(in srgb, var(--lapis) 18%, transparent); } }
+.now b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; line-height: 1.5; }
 .now .num { margin-inline-end: .4rem; }
 .tools { display: flex; gap: .4rem; }
 .bar .more { display: none; }
@@ -136,6 +143,13 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .ar, .fa { text-align: justify; }
 .ar { font-family: Matn, serif; font-size: calc(1.72rem * var(--size)); line-height: 2.05; }
 .fa { font-size: calc(1.04rem * var(--size)); line-height: 2.05; align-self: stretch; display: flex; align-items: center; }
+/* A new page of the printed mushaf begins here. */
+.turn { position: relative; z-index: 1; display: flex; align-items: center; gap: .7rem; margin: 0 1.25rem; color: var(--soft); font-size: .74rem; line-height: 1.7; }
+.turn::before, .turn::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, transparent, var(--line)); }
+.turn::after { background: linear-gradient(to right, transparent, var(--line)); }
+.faraz + .turn { margin-top: 1.4rem; }
+.turn + .faraz { margin-top: 1rem; }
+.pair .turn span { background: var(--ground); border: 1px solid var(--line); border-radius: 1rem; padding: 0 .7rem; }
 .open .ar, .open .fa { color: var(--rubric); }
 /* The row a search result opened, until another row is tapped. */
 .found { box-shadow: inset 4px 0 var(--rubric); }
@@ -146,6 +160,12 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .no-fa .pair::before { width: 100%; }
 .no-fa .band { grid-template-columns: 1fr; }
 .no-fa .faraz { max-width: 46rem; margin-inline: auto; }
+.next { display: flex; align-items: center; gap: 1rem; max-width: 30rem; margin: 2.75rem auto 0; padding: .8rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.next:hover { background: var(--facing); }
+.next div { flex: 1; min-width: 0; }
+.next span { display: block; color: var(--soft); font-size: .85rem; line-height: 1.7; }
+.next b { font-size: 1.12rem; font-weight: 650; }
+.next svg { flex: none; color: var(--lapis); }
 .credit { margin-top: 3rem; color: var(--soft); font-size: .85rem; text-align: center; }
 
 .top { position: fixed; z-index: 6; inset-inline-end: max(1rem, calc(50vw - 33rem)); bottom: calc(1rem + env(safe-area-inset-bottom)); width: 3rem; height: 3rem; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--lapis); display: grid; place-items: center; }
@@ -176,7 +196,11 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   .bar > div { padding: .25rem .7rem; gap: 0; position: relative; }
   .bar .back span { display: none; }
   .bar .back { min-width: 2.2rem; height: 2.5rem; }
-  .now { padding-inline: .1rem .6rem; font-size: .98rem; line-height: 1.35; }
+  .now { padding-inline: .1rem .6rem; font-size: .95rem; }
+  .now div { font-size: .76rem; line-height: 1.4; }
+  .now b { line-height: 1.45; }
+  .turn { margin-inline: .85rem; font-size: .7rem; }
+  .next { margin-top: 1.5rem; padding: .6rem .9rem; }
   .bar button { height: 2.5rem; }
   .bar .more { display: block; font: 400 1.3rem/1 Matn, serif; }
   .tools { display: none; position: absolute; top: calc(100% + .35rem); inset-inline-end: .7rem; padding: .5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgb(0 0 0 / .16); }
@@ -209,7 +233,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   :root, :root[data-theme] { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html { font-size: 10.5pt; }
-  .bar, .toc, .top, .thread, #pop { display: none !important; }
+  .bar, .toc, .top, .thread, .next, #pop { display: none !important; }
   .head { padding-top: 0; }
   .faraz { margin-top: 1rem; }
   .faraz h2 { break-after: avoid; margin-bottom: .3rem; font-size: 1.1rem; }
@@ -277,14 +301,16 @@ const GUIDE = {
   'خواندن': [
     ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است.'],
     ['آوردن بند به بالای صفحه', 'هر بند را که لمس کنید، به بالای صفحه می‌آید و ادامهٔ متن زیر آن دیده می‌شود.'],
+    ['رفتن به متن بعدی', 'در پایان هر متن، دکمه‌ای شما را به متن بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر سوره را از فهرست یک عمل باز کرده باشید، ترتیب همان عمل دنبال می‌شود.'],
     ['نوار پیشرفت', 'نوار باریک کنار صفحه نشان می‌دهد چه اندازه از متن را خوانده‌اید و چه اندازه مانده است.'],
-    ['عنوان فراز، همیشه پیش چشم', 'شماره و عنوان فرازی که می‌خوانید بالای صفحه می‌ماند و با رفتن به فراز بعد عوض می‌شود.'],
+    ['همیشه معلوم است کجا هستید', 'نام متن و شماره و عنوان فرازی که می‌خوانید بالای صفحه می‌ماند. در سوره‌ها شمارهٔ جزء و صفحه هم کنار نام سوره آمده است.'],
+    ['صفحه‌های قرآن', 'جایی که صفحهٔ قرآن چاپی عوض می‌شود، میان سطرها نشان کم‌رنگی با شمارهٔ صفحهٔ تازه آمده است. شماره‌ها بر پایهٔ قرآن ۶۰۴ صفحه‌ای به خط عثمان طه است.'],
     ['فهرست فرازها', 'در آغاز هر متن، عنوان همهٔ فرازها فهرست شده است و با لمس هر عنوان به همان فراز می‌روید.'],
     ['حالت شب', 'دکمهٔ ماه و خورشید رنگ صفحه را عوض می‌کند. تا وقتی آن را نزده‌اید، صفحه از تنظیم دستگاه شما پیروی می‌کند.'],
-    ['اندازهٔ متن و نمایش عربی تنها', 'با «آ+» و «آ−» متن بزرگ و کوچک می‌شود و با «فقط عربی» ترجمه کنار می‌رود. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
+    ['اندازهٔ متن و نمایش ترجمه', 'با «آ+» و «آ−» متن کم‌کم بزرگ و کوچک می‌شود و با دکمهٔ «ترجمه» می‌توانید ترجمه را پنهان یا آشکار کنید. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
   ],
   'دسترسی': [
-    ['کتابخانهٔ دسته‌بندی‌شده', 'سوره‌ها، صحیفهٔ سجادیه، دعاها، زیارت‌ها و حدیث‌ها هر کدام یک دسته‌اند و با لمس باز می‌شوند. دسته‌ای که باز کرده‌اید، دفعهٔ بعد هم باز است. سوره‌هایی که در یک عمل با هم خوانده می‌شوند نیز به ترتیب خود کنار هم آمده‌اند.'],
+    ['کتابخانهٔ دسته‌بندی‌شده', 'سوره‌ها، صحیفهٔ سجادیه، دعاها، زیارت‌ها، نهج‌البلاغه و حدیث‌ها هر کدام یک دسته‌اند و با لمس باز می‌شوند. دسته‌ای که باز کرده‌اید، دفعهٔ بعد هم باز است. سوره‌هایی که در یک عمل با هم خوانده می‌شوند نیز به ترتیب خود کنار هم آمده‌اند.'],
     ['جست‌وجو در همهٔ متن‌ها', 'هر واژهٔ فارسی یا عربی را می‌توانید در نام‌ها، متن‌ها و ترجمه‌ها بجویید. نوشتن حرکت‌ها لازم نیست، و هر نتیجه شما را به همان بند می‌برد.'],
     ['نصب روی گوشی و کار بدون اینترنت', 'فراز مانند یک برنامه روی گوشی نصب می‌شود و پس از نخستین بار، بدون اینترنت هم باز می‌شود.'],
     ['چاپ', 'هر متن را می‌توانید از مرورگر چاپ کنید یا به شکل PDF نگه دارید. متن و ترجمه در چاپ هم روبه‌روی هم می‌مانند.'],
@@ -348,6 +374,18 @@ const SETS = [{
   items: [['quran-1', '۱۰۰ بار'], ['quran-112', '۱۰۰ بار'], ['quran-2-255', '۱۰ بار'],
     ...[6, 17, 18, 31, 36, 37, 41, 42, 44, 48, 56, 67, 68].map(n => ['quran-' + n]), ...Array.from({ length: 31 }, (_, i) => ['quran-' + (84 + i)])],
 }];
+// Every shelf of the library in its order. The end of a text leads to the next one on the shelf it was opened from.
+const SHELVES = Object.entries(kinds).flatMap(([kind, label]) => {
+  const sahifa = t => t.id.startsWith('sahifa-'), items = texts.filter(t => t.kind === kind && !sahifa(t));
+  if (kind === 'quran') return [{ label, items, draw: 'surah', grid: true }, ...SETS.map(s => ({ label: s.title, note: s.note, draw: 'step', grid: true,
+    times: Object.fromEntries(s.items), items: s.items.map(([id]) => texts.find(t => t.id === id)).filter(Boolean) }))];
+  if (kind === 'dua') return [{ label: 'صحیفهٔ سجادیه', items: texts.filter(sahifa), draw: 'numbered', note: 'دعاهای امام سجاد علیه‌السلام، با شمارهٔ هر دعا در صحیفه' }, { label, items, draw: 'row' }];
+  return [{ label, items, draw: 'row' }];
+}).filter(s => s.items.length);
+function shelfOf(t) {
+  const on = SHELVES.filter(s => s.items.includes(t));
+  return on.find(s => s.label === store.get('shelf', '')) || on[0];
+}
 function library() {
   document.title = 'فراز';
   const list = el('div');
@@ -372,30 +410,21 @@ function library() {
   const row = t => link(t, el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle), t.from ? el('span', { className: 'who' }, t.from) : null));
   const numbered = t => link(t, no(t), el('div', {}, el('b', {}, t.title)));
   const surah = t => link(t, no(t), el('div', {}, el('b', {}, t.title.replace('سورهٔ ', ''))));
-  const step = ([id, times]) => { const t = texts.find(t => t.id === id); return link(t, el('div', {}, el('b', {}, t.title.replace('سورهٔ ', '')), times ? el('span', {}, times) : null)); };
+  const step = (t, times) => link(t, el('div', {}, el('b', {}, t.title.replace('سورهٔ ', '')), times ? el('span', {}, times) : null));
+  const drawing = { row, surah, numbered, step };
   // One closed row for each category; what the reader opened stays open the next time.
-  const category = (label, items, draw, note, grid) => {
-    if (!items.length) return null;
+  const category = ({ label, items, draw, note, grid, times = {} }) => {
     const box = el('details', { className: 'cat', open: open.includes(label) }, el('summary', {}, label, el('span', {}, fa(items.length))),
-      note ? el('p', {}, note) : null, el('ul', { className: grid ? 'grid' : '' }, ...items.map(draw)));
+      note ? el('p', {}, note) : null, el('ul', { className: grid ? 'grid' : '' }, ...items.map(t => { const li = drawing[draw](t, times[t.id]); li.firstChild.addEventListener('click', () => store.set('shelf', label)); return li; })));
     box.addEventListener('toggle', () => {
       open = open.filter(l => l !== label).concat(box.open ? label : []);
       store.set('open', JSON.stringify(open));
     });
     return box;
   };
-  const shelves = () => {
-    const sahifa = t => t.id.startsWith('sahifa-');
-    return Object.entries(kinds).flatMap(([kind, label]) => {
-      const items = texts.filter(t => t.kind === kind && !sahifa(t));
-      if (kind === 'quran') return [category(label, items, surah, '', true), ...SETS.map(s => category(s.title, s.items.filter(([id]) => texts.some(t => t.id === id)), step, s.note, true))];
-      if (kind === 'dua') return [category('صحیفهٔ سجادیه', texts.filter(sahifa), numbered, 'دعاهای امام سجاد علیه‌السلام، با شمارهٔ هر دعا در صحیفه'), category(label, items, row)];
-      return [category(label, items, row)];
-    }).filter(Boolean);
-  };
   const draw = () => {
     const key = plain(query), words = key.split(' ').filter(Boolean);
-    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent().slice(0, 3), reached, 'last'), el('h2', {}, 'کتابخانه'), ...shelves());
+    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent().slice(0, 3), reached, 'last'), el('h2', {}, 'کتابخانه'), ...SHELVES.map(category));
     const names = texts.filter(t => plain(`${t.title} ${t.subtitle} ${t.arabic_title} ${t.from}`).search(pattern(words)) >= 0);
     const hits = find(words), where = texts.filter(t => hits.some(r => r.t === t));
     list.replaceChildren(...group('در نام متن‌ها', names, size),
@@ -422,8 +451,8 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent 
 
 /* ---------- reader ---------- */
 let current = null;
-const SIZES = [.8, .9, 1, 1.15, 1.3, 1.5];
-let size = SIZES.indexOf(+store.get('size', 1)); if (size < 0) size = 2;
+const SIZES = Array.from({ length: 15 }, (_, i) => (80 + 5 * i) / 100); // 0.8 to 1.5
+let size = SIZES.indexOf(+store.get('size', 1)); if (size < 0) size = SIZES.indexOf(1);
 let showFa = store.get('fa', '1') === '1';
 
 function settings() {
@@ -445,17 +474,25 @@ function reader(t) {
     const place = where();
     settings(); hide(); go(place);
     minus.disabled = size === 0; plus.disabled = size === SIZES.length - 1;
-    only.setAttribute('aria-pressed', !showFa);
+    only.setAttribute('aria-pressed', showFa);
     store.set('size', SIZES[size]); store.set('fa', showFa ? '1' : '0');
   };
   const minus = tool('آ−', 'متن کوچک‌تر', () => { size--; refresh(); });
   const plus = tool('آ+', 'متن بزرگ‌تر', () => { size++; refresh(); });
-  const only = tool('فقط عربی', 'نمایش متن بدون ترجمه', () => { showFa = !showFa; refresh(); });
+  const only = tool('ترجمه', 'نمایش ترجمه', () => { showFa = !showFa; refresh(); });
   const back = el('a', { className: 'back', href: '#/', 'aria-label': 'فهرست' }, el('span', {}, 'فهرست'));
   back.insertAdjacentHTML('afterbegin', '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>');
   const more = tool('آ', 'اندازهٔ متن، ترجمه و حالت شب', () => more.setAttribute('aria-expanded', more.closest('.bar').classList.toggle('on')));
   more.classList.add('more'); more.setAttribute('aria-expanded', 'false');
-  now.dataset.at = '';
+  now.dataset.at = now.dataset.page = '';
+  let page = t.boxes[0].lines[0].at;
+  // The small mark between two rows where the printed mushaf turns its page.
+  const turn = l => {
+    if (!l.at || l.at[0] === page[0]) return null;
+    const mark = el('div', { className: 'turn' }, el('span', {}, (l.at[1] !== page[1] ? `جزء ${fa(l.at[1])} · ` : '') + `صفحهٔ ${fa(l.at[0])}`));
+    mark.at = page = l.at;
+    return mark;
+  };
   app.replaceChildren(
     el('nav', { className: 'bar' }, el('div', {}, back, now, more, el('div', { className: 'tools' }, nightButton(), only, minus, plus))),
     el('main', {},
@@ -464,22 +501,36 @@ function reader(t) {
         t.arabic_title ? el('p', { className: 'orig', lang: 'ar' }, t.arabic_title) : null),
       el('details', { className: 'toc' }, el('summary', {}, fa(t.boxes.length) + ' فراز در این متن'),
         el('ol', {}, ...t.boxes.map((b, i) => el('li', {}, el('a', { href: `#/${t.id}/${i + 1}`, onclick: e => { e.preventDefault(); jump(i + 1); } }, el('span', { className: 'num' }, fa(i + 1)), b.title))))),
-      ...t.boxes.map((b, i) => el('section', { className: 'faraz', id: 'f' + (i + 1) },
+      ...t.boxes.flatMap((b, i) => [turn(b.lines[0]), el('section', { className: 'faraz', id: 'f' + (i + 1) },
         el('h2', {}, el('span', { className: 'num' }, fa(i + 1)), b.title),
-        el('div', { className: 'pair' }, ...b.lines.map(l => el('div', { className: 'band' + (l.open ? ' open' : '') },
-          el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), el('div', { className: 'fa' }, l.fa)))))),
+        el('div', { className: 'pair' }, ...b.lines.flatMap(l => [turn(l), el('div', { className: 'band' + (l.open ? ' open' : '') },
+          el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), el('div', { className: 'fa' }, l.fa))]).filter(Boolean)))]).filter(Boolean),
+      following(t),
       el('p', { className: 'credit' }, t.credit)),
     toTop);
   refresh(); heading();
 }
+// The end of a text leads to the next one on the same shelf, which opens from its beginning.
+function following(t) {
+  const shelf = shelfOf(t), next = shelf.items[shelf.items.indexOf(t) + 1];
+  const a = el('a', { className: 'next', href: next ? '#/' + next.id : '#/' }, el('div', {},
+    el('span', {}, next ? `بعدی در «${shelf.label}»` : `پایان «${shelf.label}»`), el('b', {}, next ? next.title : 'بازگشت به فهرست')));
+  a.insertAdjacentHTML('beforeend', '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>');
+  if (next) a.addEventListener('click', () => store.set('place-' + next.id, 'null'));
+  return a;
+}
 const now = el('div', { className: 'now' });
 function heading() {
   if (!current || !now.isConnected) return;
-  const line = now.closest('.bar').getBoundingClientRect().bottom + 48;
-  const n = [...document.querySelectorAll('.faraz')].filter(f => f.getBoundingClientRect().top < line).length, at = current.id + n;
-  if (now.dataset.at === at) return;
-  now.dataset.at = at;
-  now.replaceChildren(...(n ? [el('span', { className: 'num' }, fa(n)), current.boxes[n - 1].title] : [current.title]));
+  const bar = now.closest('.bar').getBoundingClientRect().bottom;
+  const passed = (selector, y) => [...document.querySelectorAll(selector)].filter(e => e.getBoundingClientRect().top < y);
+  const n = passed('.faraz', bar + 48).length, first = current.boxes[0].lines[0].at;
+  const [page, juz] = first ? passed('.turn', bar + 24).at(-1)?.at ?? first : [];
+  if (now.dataset.at === current.id + n && now.dataset.page === String(page ?? '')) return;
+  const turned = now.dataset.page && now.dataset.page !== String(page);
+  now.dataset.at = current.id + n; now.dataset.page = page ?? '';
+  now.replaceChildren(el('div', {}, el('span', {}, current.title), page ? el('span', { className: 'page' + (turned ? ' new' : '') }, `جزء ${fa(juz)} · صفحهٔ ${fa(page)}`) : null),
+    ...(n ? [el('b', { title: current.boxes[n - 1].title }, el('span', { className: 'num' }, fa(n)), current.boxes[n - 1].title)] : []));
 }
 
 /* ---------- reading place: kept as row + part of the row, so it survives a new text size or a turned phone ---------- */
@@ -503,11 +554,10 @@ function room(top) {
   }
   return top;
 }
-/* A tapped row moves up under the bar; the first row of a faraz brings its title along. */
+/* A tapped row moves up under the bar, where the title of its faraz already stands. */
 function raise(row, behavior = motion()) {
-  const target = row.previousElementSibling ? row : row.closest('.faraz');
   const bar = document.querySelector('.bar').getBoundingClientRect().height;
-  scrollTo({ top: room(target.getBoundingClientRect().top + scrollY - bar - 4), behavior });
+  scrollTo({ top: room(row.getBoundingClientRect().top + scrollY - bar - 4), behavior });
 }
 function go(place) {
   const row = place && document.querySelectorAll('.band')[place[0]];

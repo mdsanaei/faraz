@@ -2,8 +2,9 @@
 
 Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes with the Persian translation level with each line. One self-contained page, `docs/index.html`, holds the library index and every text; GitHub Pages serves `docs/` as an installable PWA.
 
-- `texts/<id>.md` is the only place content is edited. `<id>` is the public address (`#/<id>`), so never rename one that has been published. Use `sahifa-27`, `quran-103`, `quran-2-255` for one verse, `ziyarat-ashura`. The library groups by `kind`; ids starting with `sahifa-` get their own shelf, numbered from the id. Texts read together in a rite are one entry in `SETS` in `tools/template.html`.
+- `texts/<id>.md` is the only place content is edited. `<id>` is the public address (`#/<id>`), so never rename one that has been published. Use `sahifa-27`, `quran-103`, `quran-2-255` for one verse, `ziyarat-ashura`, `nahj-letter-53`. The library groups by `kind`; ids starting with `sahifa-` get their own shelf, numbered from the id. Texts read together in a rite are one entry in `SETS` in `tools/template.html`.
 - `sources/<id>.txt` is the untouched source text; lines starting with `#` name where it came from and what it was checked against.
+- `tools/mushaf.json` holds where each of the 604 pages and 30 juz begins (tanzil.net); the build uses it to show juz and page in a surah.
 - `docs/` is generated. Never edit it by hand. `tools/icons.py` is run only when the icon changes.
 - `python -X utf8 tools/faraz.py` verifies and builds; `... check` only verifies. It refuses to build when one word or vowel differs from the source, a line has no translation, or a listed word is not in its box.
 
@@ -20,8 +21,8 @@ Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes 
 title: دعا برای مرزبانان
 subtitle: دعای بیست‌وهفتم صحیفهٔ سجادیه
 arabic_title: (optional)
-kind: quran | dua | ziyarat | khutba | hadith | poem | other
-from: از + the infallible it comes from | one sentence on how that is known (required for dua, ziyarat, khutba, hadith; write «منسوب به …» or «گویندهٔ آن معلوم نیست» when that is the truth)
+kind: quran | dua | ziyarat | nahj | khutba | hadith | poem | other
+from: از + the infallible it comes from | one sentence on how that is known (required for dua, ziyarat, nahj, khutba, hadith; write «منسوب به …» or «گویندهٔ آن معلوم نیست» when that is the truth)
 source: sources/<id>.txt
 credit: where the text came from, who translated it, whether it was reviewed
 ---
