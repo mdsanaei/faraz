@@ -2,7 +2,7 @@
 
 Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes with the Persian translation level with each line. One self-contained page, `docs/index.html`, holds the library index and every text; GitHub Pages serves `docs/` as an installable PWA.
 
-- `texts/<id>.md` is the only place content is edited. `<id>` is the public address (`#/<id>`), so never rename one that has been published. Use `sahifa-27`, `quran-103`, `quran-2-255` for one verse, `ziyarat-ashura`, `nahj-letter-53`. The library groups by `kind`; ids starting with `sahifa-` get their own shelf, numbered from the id. Texts read together in a rite are one entry in `SETS` in `tools/template.html`.
+- `texts/<id>.md` is the only place content is edited. `<id>` is the public address (`#/<id>`), so never rename one that has been published. Use `sahifa-27`, `quran-103`, `quran-2-255` for one verse, `ziyarat-ashura`, `nahj-letter-53`. The library groups by `kind`; ids starting with `sahifa-` get their own shelf, numbered from the id. When a text is read (month, night, day of the week, rite) is an entry in `ACTS` in `tools/template.html`, which draws the library section «اعمال ماه‌ها و روزها»; add every new text there that has a known time. An entry with `grid` is a rite whose texts are read together in order.
 - `sources/<id>.txt` is the untouched source text; lines starting with `#` name where it came from and what it was checked against.
 - `tools/mushaf.json` holds where each of the 604 pages and 30 juz begins (tanzil.net); the build uses it to show juz and page in a surah.
 - `docs/` is generated. Never edit it by hand. `tools/icons.py` is run only when the icon changes.

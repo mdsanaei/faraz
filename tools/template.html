@@ -301,7 +301,7 @@ const GUIDE = {
   'خواندن': [
     ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است.'],
     ['آوردن بند به بالای صفحه', 'هر بند را که لمس کنید، به بالای صفحه می‌آید و ادامهٔ متن زیر آن دیده می‌شود.'],
-    ['رفتن به متن بعدی', 'در پایان هر متن، دکمه‌ای شما را به متن بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر سوره را از فهرست یک عمل باز کرده باشید، ترتیب همان عمل دنبال می‌شود.'],
+    ['رفتن به متن بعدی', 'در پایان هر متن، دکمه‌ای شما را به متن بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر متن را از فهرست یک ماه یا یک عمل باز کرده باشید، ترتیب همان فهرست دنبال می‌شود.'],
     ['نوار پیشرفت', 'نوار باریک کنار صفحه نشان می‌دهد چه اندازه از متن را خوانده‌اید و چه اندازه مانده است.'],
     ['همیشه معلوم است کجا هستید', 'نام متن و شماره و عنوان فرازی که می‌خوانید بالای صفحه می‌ماند. در سوره‌ها شمارهٔ جزء و صفحه هم کنار نام سوره آمده است.'],
     ['صفحه‌های قرآن', 'جایی که صفحهٔ قرآن چاپی عوض می‌شود، میان سطرها نشان کم‌رنگی با شمارهٔ صفحهٔ تازه آمده است. شماره‌ها بر پایهٔ قرآن ۶۰۴ صفحه‌ای به خط عثمان طه است.'],
@@ -310,7 +310,8 @@ const GUIDE = {
     ['اندازهٔ متن و نمایش ترجمه', 'با «آ+» و «آ−» متن کم‌کم بزرگ و کوچک می‌شود و با دکمهٔ «ترجمه» می‌توانید ترجمه را پنهان یا آشکار کنید. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
   ],
   'دسترسی': [
-    ['کتابخانهٔ دسته‌بندی‌شده', 'سوره‌ها، صحیفهٔ سجادیه، دعاها، زیارت‌ها، نهج‌البلاغه و حدیث‌ها هر کدام یک دسته‌اند و با لمس باز می‌شوند. دسته‌ای که باز کرده‌اید، دفعهٔ بعد هم باز است. سوره‌هایی که در یک عمل با هم خوانده می‌شوند نیز به ترتیب خود کنار هم آمده‌اند.'],
+    ['کتابخانهٔ دسته‌بندی‌شده', 'سوره‌ها، صحیفهٔ سجادیه، دعاها، زیارت‌ها، نهج‌البلاغه و حدیث‌ها هر کدام یک دسته‌اند و با لمس باز می‌شوند. دسته‌ای که باز کرده‌اید، دفعهٔ بعد هم باز است.'],
+    ['اعمال ماه‌ها و روزها', 'زیر کتابخانه، همان متن‌ها بر پایهٔ زمان خواندنشان هم چیده شده‌اند: ماه رجب، شعبان و رمضان، روزهایی مانند عید غدیر، و آنچه هر روز یا هر هفته خوانده می‌شود. کنار هر متن نوشته شده است که چه وقت خوانده می‌شود، و سوره‌های اعمال ام داوود به ترتیب و با تعدادشان آمده است.'],
     ['جست‌وجو در همهٔ متن‌ها', 'هر واژهٔ فارسی یا عربی را می‌توانید در نام‌ها، متن‌ها و ترجمه‌ها بجویید. نوشتن حرکت‌ها لازم نیست، و هر نتیجه شما را به همان بند می‌برد.'],
     ['نصب روی گوشی و کار بدون اینترنت', 'فراز مانند یک برنامه روی گوشی نصب می‌شود و پس از نخستین بار، بدون اینترنت هم باز می‌شود.'],
     ['چاپ', 'هر متن را می‌توانید از مرورگر چاپ کنید یا به شکل PDF نگه دارید. متن و ترجمه در چاپ هم روبه‌روی هم می‌مانند.'],
@@ -367,21 +368,43 @@ function reached(t) {
   return `فراز ${fa(n)} از ${fa(t.boxes.length)}`;
 }
 
-// Texts read together, in their order, each with how many times it is read.
-const SETS = [{
+// The acts of each month and day. A text also stays on the shelf of its kind; here its row says when it is read.
+// With `grid` the texts are read together, in their order, each with how many times it is read.
+const ACTS = [{
+  title: 'ماه رجب',
+  items: [['dua-ya-man-arjuh', 'هر روز ماه، صبح و شب و پس از نمازها']],
+}, {
   title: 'سوره‌های اعمال ام داوود',
+  grid: true,
   note: 'نیمهٔ رجب، پس از نماز ظهر و عصر، به همین ترتیب خوانده می‌شود و پس از آن دعای ام داوود می‌آید. ترتیب از ویکی‌شیعه است.',
   items: [['quran-1', '۱۰۰ بار'], ['quran-112', '۱۰۰ بار'], ['quran-2-255', '۱۰ بار'],
     ...[6, 17, 18, 31, 36, 37, 41, 42, 44, 48, 56, 67, 68].map(n => ['quran-' + n]), ...Array.from({ length: 31 }, (_, i) => ['quran-' + (84 + i)])],
+}, {
+  title: 'ماه شعبان',
+  items: [['salawat-shabaniyya', 'هر روز ماه هنگام ظهر، و شب نیمه'], ['munajat-shabaniyya', 'در همهٔ ماه'], ['dua-kumayl', 'شب نیمه']],
+}, {
+  title: 'ماه رمضان',
+  items: [['dua-ya-ali-ya-azim', 'پس از هر نماز واجب'], ['dua-abu-hamza', 'سحرها'], ['dua-mujir', 'روزهای ۱۳ تا ۱۵'], ['quran-44', 'شب بیست‌وسوم'], ['quran-97', 'شب بیست‌وسوم، ۱۰۰۰ بار']],
+}, {
+  title: 'عید غدیر',
+  note: '۱۸ ذی‌حجه',
+  items: [['ziyarat-ghadir', 'روز عید'], ['ziyarat-aminallah', 'روز عید'], ['dua-nudba', 'روز عید']],
+}, {
+  title: 'ماه محرم',
+  items: [['ziyarat-ashura', 'روز عاشورا']],
+}, {
+  title: 'هر روز و هر هفته',
+  items: [['dua-ahd', 'هر بامداد، تا چهل روز'], ['ziyarat-ashura', 'هر روز'], ['quran-56', 'هر شب'], ['dua-kumayl', 'شب جمعه'], ['quran-18', 'شب جمعه'], ['quran-44', 'شب جمعه'], ['quran-62', 'شب جمعه'], ['dua-nudba', 'روز جمعه']],
 }];
+const byId = id => texts.find(t => t.id === id);
 // Every shelf of the library in its order. The end of a text leads to the next one on the shelf it was opened from.
 const SHELVES = Object.entries(kinds).flatMap(([kind, label]) => {
   const sahifa = t => t.id.startsWith('sahifa-'), items = texts.filter(t => t.kind === kind && !sahifa(t));
-  if (kind === 'quran') return [{ label, items, draw: 'surah', grid: true }, ...SETS.map(s => ({ label: s.title, note: s.note, draw: 'step', grid: true,
-    times: Object.fromEntries(s.items), items: s.items.map(([id]) => texts.find(t => t.id === id)).filter(Boolean) }))];
+  if (kind === 'quran') return [{ label, items, draw: 'surah', grid: true }];
   if (kind === 'dua') return [{ label: 'صحیفهٔ سجادیه', items: texts.filter(sahifa), draw: 'numbered', note: 'دعاهای امام سجاد علیه‌السلام، با شمارهٔ هر دعا در صحیفه' }, { label, items, draw: 'row' }];
   return [{ label, items, draw: 'row' }];
-}).filter(s => s.items.length);
+}).concat(ACTS.map(a => ({ label: a.title, note: a.note, draw: a.grid ? 'step' : 'row', grid: a.grid, act: true,
+  times: Object.fromEntries(a.items), items: a.items.map(([id]) => byId(id)).filter(Boolean) }))).filter(s => s.items.length);
 function shelfOf(t) {
   const on = SHELVES.filter(s => s.items.includes(t));
   return on.find(s => s.label === store.get('shelf', '')) || on[0];
@@ -407,7 +430,7 @@ function library() {
   try { open = JSON.parse(store.get('open', '[]')); } catch { /* unreadable: all closed */ }
   const link = (t, ...parts) => el('li', {}, el('a', { href: '#/' + t.id }, ...parts));
   const number = t => +t.id.split('-')[1], no = t => el('span', { className: 'no' }, fa(number(t)));
-  const row = t => link(t, el('div', {}, el('b', {}, t.title), el('span', {}, t.subtitle), t.from ? el('span', { className: 'who' }, t.from) : null));
+  const row = (t, when) => link(t, el('div', {}, el('b', {}, t.title), el('span', {}, when || t.subtitle), t.from ? el('span', { className: 'who' }, t.from) : null));
   const numbered = t => link(t, no(t), el('div', {}, el('b', {}, t.title)));
   const surah = t => link(t, no(t), el('div', {}, el('b', {}, t.title.replace('سورهٔ ', ''))));
   const step = (t, times) => link(t, el('div', {}, el('b', {}, t.title.replace('سورهٔ ', '')), times ? el('span', {}, times) : null));
@@ -424,7 +447,8 @@ function library() {
   };
   const draw = () => {
     const key = plain(query), words = key.split(' ').filter(Boolean);
-    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent().slice(0, 3), reached, 'last'), el('h2', {}, 'کتابخانه'), ...SHELVES.map(category));
+    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent().slice(0, 3), reached, 'last'), el('h2', {}, 'کتابخانه'), ...SHELVES.filter(s => !s.act).map(category),
+      el('h2', {}, 'اعمال ماه‌ها و روزها'), ...SHELVES.filter(s => s.act).map(category));
     const names = texts.filter(t => plain(`${t.title} ${t.subtitle} ${t.arabic_title} ${t.from}`).search(pattern(words)) >= 0);
     const hits = find(words), where = texts.filter(t => hits.some(r => r.t === t));
     list.replaceChildren(...group('در نام متن‌ها', names, size),
