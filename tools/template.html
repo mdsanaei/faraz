@@ -110,8 +110,17 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 @keyframes turned { from { color: var(--lapis); background: color-mix(in srgb, var(--lapis) 18%, transparent); } }
 .now b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; line-height: 1.5; }
 .now .num { margin-inline-end: .4rem; }
-.tools { display: flex; gap: .4rem; }
-.bar .more { display: none; }
+.bar .more { font: 400 1.3rem/1 Matn, serif; }
+.bar > div { position: relative; }
+.tools { display: none; position: absolute; top: calc(100% + .35rem); inset-inline-end: clamp(.75rem, 3vw, 2rem); width: min(23rem, calc(100vw - 1.4rem)); padding: .8rem; gap: .7rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgb(0 0 0 / .16); }
+.on .tools { display: grid; }
+/* One row for each setting: its name, and every choice in sight. */
+.choice { display: flex; align-items: center; gap: .6rem; margin: 0; padding: 0; border: 0; }
+.choice > span { flex: 0 0 3.6rem; color: var(--soft); font-size: .88rem; }
+.choice > div { flex: 1; display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bar .choice button { flex: 1 1 auto; min-width: 0; height: 2.5rem; border: 0; border-radius: 0; padding: 0 .35rem; font-size: .88rem; white-space: nowrap; }
+.choice button + button { border-inline-start: 1px solid var(--line); }
+.choice button:focus-visible { outline-offset: -3px; }
 .bar button { min-width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 .7rem; font-size: .9rem; }
 .bar button[aria-pressed=true] { background: var(--lapis); border-color: var(--lapis); color: var(--ground); }
 .bar button:disabled { opacity: .4; cursor: default; }
@@ -143,6 +152,10 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .ar, .fa { text-align: justify; }
 .ar { font-family: Matn, serif; font-size: calc(1.72rem * var(--size)); line-height: 2.05; }
 .fa { font-size: calc(1.04rem * var(--size)); line-height: 2.05; align-self: stretch; display: flex; align-items: center; }
+/* Smaller units of meaning inside a faraz: the rows of one unit lose the line between them, and a little air parts it from the next. */
+.parts .band:not(.part) > *, .parts .band:not(.part)::before { border-top-color: transparent; }
+.parts .band.part { margin-top: .75rem; }
+.parts .band.part > * { padding-top: 1.1rem; }
 /* A new page of the printed mushaf begins here. */
 .turn { position: relative; z-index: 1; display: flex; align-items: center; gap: .7rem; margin: 0 1.25rem; color: var(--soft); font-size: .74rem; line-height: 1.7; }
 .turn::before, .turn::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, transparent, var(--line)); }
@@ -154,18 +167,36 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 /* The row a search result opened, until another row is tapped. */
 .found { box-shadow: inset 4px 0 var(--rubric); }
 .w { cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: underline dotted var(--lapis); text-decoration-thickness: 2px; text-underline-offset: .42em; text-decoration-skip-ink: none; border-radius: 4px; }
-.w:hover, .w[aria-expanded=true] { color: var(--lapis); }
+.w.common { text-decoration-color: color-mix(in srgb, var(--lapis) 45%, transparent); text-decoration-thickness: 1px; }
+.w:hover { color: var(--lapis); }
+/* The word whose meaning is open: marked in the text itself, so the meaning need not repeat it. */
+.w[aria-expanded=true] { --mark: color-mix(in srgb, var(--lapis) 20%, transparent); color: var(--lapis); background: var(--mark); box-shadow: 0 0 0 .1em var(--mark); text-decoration-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .ayah { color: var(--lapis); white-space: nowrap; }
 .no-fa .fa, .no-fa .pair::after { display: none; }
+/* The translation of the tapped row only, under its Arabic. */
+.tap-fa { overflow-anchor: none; }
+.tap-fa .shown .fa { display: flex; color: var(--soft); animation: shown .25s ease-out; }
+.tap-fa .shown > .fa { border-top: 0; padding-top: 0; }
+@keyframes shown { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tap-fa .shown .fa { animation: none; } }
 .no-fa .pair::before { width: 100%; }
 .no-fa .band { grid-template-columns: 1fr; }
 .no-fa .faraz { max-width: 46rem; margin-inline: auto; }
-.next { display: flex; align-items: center; gap: 1rem; max-width: 30rem; margin: 2.75rem auto 0; padding: .8rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.next:hover { background: var(--facing); }
-.next div { flex: 1; min-width: 0; }
-.next span { display: block; color: var(--soft); font-size: .85rem; line-height: 1.7; }
-.next b { font-size: 1.12rem; font-weight: 650; }
-.next svg { flex: none; color: var(--lapis); }
+/* The texts before and after this one on its shelf: a quiet pair above the title, a fuller one at the end. */
+.near { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; max-width: 44rem; margin: 2.75rem auto 0; }
+.near a { display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.near a:hover { background: var(--facing); }
+.near .after { grid-column: 2; text-align: end; }
+.near div { flex: 1; min-width: 0; }
+.near span { display: block; color: var(--soft); font-size: .85rem; line-height: 1.7; }
+.near b { display: block; font-size: 1.05rem; font-weight: 650; line-height: 1.7; }
+.near svg { flex: none; color: var(--lapis); }
+.near.first { margin-top: 1rem; }
+.near.first a { padding: .3rem .8rem; border-radius: 10px; }
+.near.first a:not(:hover) { background: none; }
+.near.first span { display: none; }
+.near.first b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 500; }
+.near.first + .head { padding-top: 1.5rem; }
 .credit { margin-top: 3rem; color: var(--soft); font-size: .85rem; text-align: center; }
 
 .top { position: fixed; z-index: 6; inset-inline-end: max(1rem, calc(50vw - 33rem)); bottom: calc(1rem + env(safe-area-inset-bottom)); width: 3rem; height: 3rem; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--lapis); display: grid; place-items: center; }
@@ -175,9 +206,10 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .thread i { position: absolute; inset: 0 0 auto; height: calc(var(--read, 0) * 100%); border-radius: 3px; background: linear-gradient(to bottom, color-mix(in srgb, var(--lapis) 25%, transparent), var(--lapis)); }
 .thread i::after { content: ""; position: absolute; bottom: -4px; left: -2.5px; width: 8px; height: 8px; border-radius: 50%; background: var(--rubric); box-shadow: 0 0 0 2px color-mix(in srgb, var(--rubric) 22%, transparent); }
 .thread[hidden] { display: none; }
-#pop { position: absolute; z-index: 9; max-width: min(20rem, calc(100vw - 24px)); background: var(--pop); color: var(--pop-ink); border-radius: 12px; padding: .5rem 1rem .7rem; font-size: .98rem; line-height: 1.8; }
+#pop { position: absolute; z-index: 9; max-width: min(20rem, calc(100vw - 24px)); background: var(--pop); color: var(--pop-ink); border-radius: 10px; padding: .3rem .8rem; font-size: .98rem; line-height: 1.8; }
 #pop[hidden] { display: none; }
-#pop b { display: block; font: 400 1.5rem/1.9 Matn, serif; }
+#pop small { opacity: .75; font-size: .85rem; margin-inline-start: .7rem; white-space: nowrap; }
+#pop small span { font: 400 1.1rem/1 Matn, serif; }
 
 @media (max-width: 720px) {
   main { padding-inline: .7rem; }
@@ -193,18 +225,22 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   .home .cat .grid a { padding-inline: .5rem; gap: .25rem; }
   .home .cat .grid li b { font-size: .98rem; }
 
-  .bar > div { padding: .25rem .7rem; gap: 0; position: relative; }
+  .bar > div { padding: .25rem .7rem; gap: 0; }
+  .bar .night { margin-inline-end: .35rem; }
   .bar .back span { display: none; }
   .bar .back { min-width: 2.2rem; height: 2.5rem; }
   .now { padding-inline: .1rem .6rem; font-size: .95rem; }
   .now div { font-size: .76rem; line-height: 1.4; }
   .now b { line-height: 1.45; }
   .turn { margin-inline: .85rem; font-size: .7rem; }
-  .next { margin-top: 1.5rem; padding: .6rem .9rem; }
+  .near { margin-top: 1.5rem; }
+  .near a { padding: .5rem .7rem; gap: .4rem; }
+  .near b { font-size: .98rem; }
+  .near.first { margin-top: .5rem; }
+  .near.first a { padding: .15rem .5rem; }
+  .near.first + .head { padding-top: .6rem; }
   .bar button { height: 2.5rem; }
-  .bar .more { display: block; font: 400 1.3rem/1 Matn, serif; }
-  .tools { display: none; position: absolute; top: calc(100% + .35rem); inset-inline-end: .7rem; padding: .5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgb(0 0 0 / .16); }
-  .on .tools { display: flex; }
+  .tools { inset-inline-end: .7rem; }
 
   .head { padding: .9rem 0 .5rem; }
   .head h1 { font-size: 1.5rem; }
@@ -224,6 +260,8 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   .band { grid-template-columns: 1fr; padding: .3rem .85rem .45rem; }
   .band + .band::before { content: ""; position: absolute; top: 0; inset-inline: .85rem; border-top: 1px solid var(--line); }
   .band > .ar, .band > .fa { border-top: 0; margin: 0; padding: 0; }
+  .parts .band.part { margin-top: .45rem; padding-top: .75rem; }
+  .parts .band.part > * { padding-top: 0; }
   .ar { font-size: calc(1.55rem * var(--size)); line-height: 1.85; }
   .fa { font-size: calc(.98rem * var(--size)); line-height: 1.75; color: var(--soft); }
   .top { width: 2.6rem; height: 2.6rem; }
@@ -233,7 +271,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   :root, :root[data-theme] { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html { font-size: 10.5pt; }
-  .bar, .toc, .top, .thread, .next, #pop { display: none !important; }
+  .bar, .toc, .top, .thread, .near, #pop { display: none !important; }
   .head { padding-top: 0; }
   .faraz { margin-top: 1rem; }
   .faraz h2 { break-after: avoid; margin-bottom: .3rem; font-size: 1.1rem; }
@@ -291,9 +329,10 @@ night.addEventListener('change', () => { theme(store.get('theme', '')); document
 const GUIDE = {
   'متن و معنا': [
     ['فرازبندی معنایی، کلی و جزئی', 'هر متن به چند فراز تقسیم شده است و هر فراز یک موضوع و یک عنوان دارد. درون هر فراز هم بندهای کوچک‌تر از هم جدا شده‌اند، به‌طوری که هر بند یک معنا را برساند.'],
+    ['بلوک‌های کوچک‌تر درون فراز', 'در سوره‌های یس و اسراء، بندهایی که با هم یک معنای کوچک‌تر می‌سازند کنار هم آمده‌اند و میان هر دسته با دستهٔ بعد یک خط نازک و اندکی فاصله است.'],
     ['ویرگول‌گذاری', 'جای مکث و پایان جمله‌ها در دعاها و زیارت‌ها با نشانه روشن شده است تا متن درست و با معنا خوانده شود. در سوره‌های قرآن هیچ نشانه‌ای افزوده نشده و شکستن سطرها همین کار را می‌کند.'],
     ['انطباق معنایی', 'ترجمهٔ هر بند درست روبه‌روی همان بند آمده است و در گوشی زیر آن. برای یافتن معنای یک جمله لازم نیست در یک پاراگراف بلند بگردید.'],
-    ['معنای واژه‌های دشوار', 'زیر واژه‌های دشوار خط‌چین است. با لمس هر کدام، معنایش همان‌جا باز می‌شود.'],
+    ['معنای واژه‌های دشوار', 'زیر واژه‌های دشوار خط‌چین است. با لمس هر کدام، خود واژه پررنگ می‌شود و معنایش همان‌جا باز می‌شود. اگر نمی‌خواهید زیر واژه‌ها خط‌چین باشد، در تنظیمات «واژه‌ها» را خاموش کنید.'],
     ['بندهای تکرارشونده به رنگ سرخ', 'صلوات‌ها، بسم‌الله و بندهایی که در متن تکرار می‌شوند سرخ‌اند تا ساختار متن با یک نگاه دیده شود.'],
     ['گویندهٔ هر دعا', 'در فهرست و در آغاز هر دعا و زیارت آمده است که از کدام معصوم رسیده و این نسبت بر چه پایه‌ای است. اگر گوینده معلوم نباشد یا دربارهٔ او اختلاف باشد، همان نوشته شده است.'],
     ['متن عربی مقابله‌شده', 'واژه‌ها و حرکت‌های متن عربی پیش از هر انتشار، خودکار با متن منبع سنجیده می‌شود. نام منبع در پایان هر متن آمده است.'],
@@ -301,13 +340,16 @@ const GUIDE = {
   'خواندن': [
     ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است.'],
     ['آوردن بند به بالای صفحه', 'هر بند را که لمس کنید، به بالای صفحه می‌آید و ادامهٔ متن زیر آن دیده می‌شود.'],
-    ['رفتن به متن بعدی', 'در پایان هر متن، دکمه‌ای شما را به متن بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر متن را از فهرست یک ماه یا یک عمل باز کرده باشید، ترتیب همان فهرست دنبال می‌شود.'],
+    ['رفتن به متن بعدی و قبلی', 'در آغاز و پایان هر متن، دو دکمه شما را به متن قبلی و بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر متن را از فهرست یک ماه یا یک عمل باز کرده باشید، ترتیب همان فهرست دنبال می‌شود.'],
     ['نوار پیشرفت', 'نوار باریک کنار صفحه نشان می‌دهد چه اندازه از متن را خوانده‌اید و چه اندازه مانده است.'],
     ['همیشه معلوم است کجا هستید', 'نام متن و شماره و عنوان فرازی که می‌خوانید بالای صفحه می‌ماند. در سوره‌ها شمارهٔ جزء و صفحه هم کنار نام سوره آمده است.'],
     ['صفحه‌های قرآن', 'جایی که صفحهٔ قرآن چاپی عوض می‌شود، میان سطرها نشان کم‌رنگی با شمارهٔ صفحهٔ تازه آمده است. شماره‌ها بر پایهٔ قرآن ۶۰۴ صفحه‌ای به خط عثمان طه است.'],
     ['فهرست فرازها', 'در آغاز هر متن، عنوان همهٔ فرازها فهرست شده است و با لمس هر عنوان به همان فراز می‌روید.'],
     ['حالت شب', 'دکمهٔ ماه و خورشید رنگ صفحه را عوض می‌کند. تا وقتی آن را نزده‌اید، صفحه از تنظیم دستگاه شما پیروی می‌کند.'],
-    ['اندازهٔ متن و نمایش ترجمه', 'با «آ+» و «آ−» متن کم‌کم بزرگ و کوچک می‌شود و با دکمهٔ «ترجمه» می‌توانید ترجمه را پنهان یا آشکار کنید. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
+    ['تنظیمات خواندن', 'دکمهٔ «آ» در بالای صفحه تنظیمات را باز می‌کند: اندازهٔ متن، ترجمه، معنی واژه‌ها و اعراب. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
+    ['سه حالت ترجمه', 'ترجمه می‌تواند همیشه روشن باشد، یا خاموش، یا «با لمس»: در این حالت فقط متن عربی دیده می‌شود و هر بند را که لمس کنید، به بالای صفحه می‌آید و ترجمهٔ همان بند زیر آن باز می‌شود. با لمس بند دیگر، ترجمهٔ قبلی بسته می‌شود.'],
+    ['اعراب ساده', 'در این حالت نشانه‌هایی که خواندن بدون آن‌ها هم روشن است پنهان می‌شود: سکون، و حرکت پیش از حرف کشیده؛ مانند «قالوا» به جای «قَالُوا» و «الحَمدُ» به جای «الْحَمْدُ». هر حرف بی‌نشانه یا ساکن است یا کشیده یا ناخوانا. متن اصلی دست نمی‌خورد و هر زمان می‌توانید به اعراب کامل برگردید.'],
+    ['سه سطح معنی واژه‌ها', 'در سوره‌های یس و اسراء می‌توانید انتخاب کنید معنی چه تعداد واژه را ببینید: «کم» فقط واژه‌های دشوار، «متوسط» واژه‌هایی که بیشتر خوانندگان لازم دارند، و «زیاد» بیشتر واژه‌ها همراه با ریشهٔ آن‌ها.'],
   ],
   'دسترسی': [
     ['کتابخانهٔ دسته‌بندی‌شده', 'سوره‌ها، صحیفهٔ سجادیه، دعاها، زیارت‌ها، نهج‌البلاغه و حدیث‌ها هر کدام یک دسته‌اند و با لمس باز می‌شوند. دسته‌ای که باز کرده‌اید، دفعهٔ بعد هم باز است.'],
@@ -477,18 +519,55 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent 
 let current = null;
 const SIZES = Array.from({ length: 15 }, (_, i) => (80 + 5 * i) / 100); // 0.8 to 1.5
 let size = SIZES.indexOf(+store.get('size', 1)); if (size < 0) size = SIZES.indexOf(1);
-let showFa = store.get('fa', '1') === '1';
+// The translation: '1' beside every row, 'tap' only for the row last tapped, '0' off.
+let showFa = store.get('fa', '1'); if (!['1', 'tap', '0'].includes(showFa)) showFa = '1';
+let simple = store.get('harakat', '') === 'simple';
 
 function settings() {
   root.style.setProperty('--size', SIZES[size]);
-  root.classList.toggle('no-fa', !showFa);
+  root.classList.toggle('no-fa', showFa !== '1');
+  root.classList.toggle('tap-fa', showFa === 'tap');
+}
+/* ---------- simple vowel signs ----------
+   What the reader can tell without a sign is left out, as in the Iranian printings of the Quran: every sukun, and the short vowel before the long letter that already carries it.
+   A sign stays wherever leaving it out would change the reading: before a joining alif (وَالْأَرْضِ), in أَنَا and أُولَٰئِكَ, before a final ى without its small alif, and where و or ي could then be taken for the long vowel itself. Only the display changes; the text underneath keeps all its signs. */
+const FATHA = '\u064e', DAMMA = '\u064f', KASRA = '\u0650', SHADDA = '\u0651', SUKUN = '\u0652', SMALL = '\u0670';
+function lighten(text) {
+  return text.replace(/[\u0621-\u063a\u0641-\u065f\u0670]+/g, word => {
+    const s = [...word.matchAll(/([\u0621-\u063a\u0641-\u064a])([\u064b-\u065f\u0670]*)/g)].map(m => [m[1], m[2]]);
+    if (!s.length || /^(أَنَا|لَٰكِنَّا)$/.test(word)) return word;
+    return s.map(([c, signs], i) => {
+      const [n, after] = s[i + 1] || ['', ''], [m, later] = s[i + 2] || ['', ''], weak = c === 'و' || c === 'ي';
+      const stays = c === 'أ'; // أُولَٰئِكَ, أُوتِيَ
+      let drop = '';
+      if (signs.includes(FATHA)) {
+        const joining = n === 'ا' && (later.includes(SUKUN) || (m === 'ل' && (!later || (s[i + 3]?.[0] === 'ا' && later === KASRA)))
+          || (later.includes(SHADDA) && s.slice(0, i + 1).every(([p, v]) => 'وفكلبت'.includes(p) && v === FATHA)));
+        const unclear = weak && ((i > 0 && s[i - 1][1].includes(SUKUN)) || (c === 'و' && i + 2 === s.length));
+        if (signs.includes(SMALL) || (((n === 'ا' && !after) || (n === 'ى' && after === SMALL)) && !joining && !unclear)) drop = FATHA;
+      } else if (!after && !weak && !stays && !((m === 'ا' && !(n === 'و' && i + 3 === s.length && !later)) || (m === 'ى' && later))) { // in زِيارَة the ي is a consonant
+        if (n === 'ي' && signs.includes(KASRA)) drop = KASRA;
+        if (n === 'و' && signs.includes(DAMMA)) drop = DAMMA;
+      }
+      return c + [...signs].filter(v => v !== SUKUN && v !== drop).join('');
+    }).join('');
+  });
+}
+// How many words are explained: 1 only the rare ones, 2 the usual choice, 3 nearly all. Only some texts have levels.
+let level = +store.get('words', 2); if (![1, 2, 3].includes(level)) level = 2;
+let glossed = store.get('gloss', '1') === '1'; // off: no word is marked and none opens
+function explain(w) {
+  const at = w.gloss[3] || 0, off = !glossed || at > level;
+  w.className = off ? '' : at === 3 ? 'w common' : 'w';
+  if (off) return ['tabindex', 'role', 'aria-expanded'].forEach(a => w.removeAttribute(a));
+  w.tabIndex = 0; w.setAttribute('role', 'button'); w.setAttribute('aria-expanded', 'false');
 }
 function arabic(parts) {
   return parts.map(p => {
-    if (typeof p === 'string') return p;
+    if (typeof p === 'string') return simple ? lighten(p) : p;
     if (p.ayah) return el('span', { className: 'ayah' }, '\u00a0\u06dd' + p.ayah.replace(/[0-9۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩'[d >= '۰' ? d.charCodeAt(0) - 0x6f0 : +d]));
-    const w = el('span', { className: 'w', tabIndex: 0, role: 'button', 'aria-expanded': 'false' }, p[0]);
-    w.gloss = p; return w;
+    const w = el('span', {}, simple ? lighten(p[0]) : p[0]);
+    w.gloss = p; explain(w); return w;
   });
 }
 function reader(t) {
@@ -498,15 +577,34 @@ function reader(t) {
     const place = where();
     settings(); hide(); go(place);
     minus.disabled = size === 0; plus.disabled = size === SIZES.length - 1;
-    only.setAttribute('aria-pressed', showFa);
-    store.set('size', SIZES[size]); store.set('fa', showFa ? '1' : '0');
+    document.querySelectorAll('.band').forEach(b => showFa === 'tap' ? b.tabIndex = 0 : b.removeAttribute('tabindex'));
+    store.set('size', SIZES[size]); store.set('fa', showFa);
+  };
+  const choice = (label, options, value, pick) => {
+    const buttons = options.map(([v, name]) => el('button', { type: 'button', onclick: () => { mark(v); pick(v); } }, name));
+    const mark = v => buttons.forEach((b, i) => b.setAttribute('aria-pressed', options[i][0] === v));
+    mark(value);
+    return el('div', { className: 'choice', role: 'group', 'aria-label': label }, el('span', {}, label), el('div', {}, ...buttons));
   };
   const minus = tool('آ−', 'متن کوچک‌تر', () => { size--; refresh(); });
   const plus = tool('آ+', 'متن بزرگ‌تر', () => { size++; refresh(); });
-  const only = tool('ترجمه', 'نمایش ترجمه', () => { showFa = !showFa; refresh(); });
+  const sizes = el('div', { className: 'choice', role: 'group', 'aria-label': 'اندازه' }, el('span', {}, 'اندازه'), el('div', {}, minus, plus));
+  const only = choice('ترجمه', [['1', 'روشن'], ['tap', 'با لمس'], ['0', 'خاموش']], showFa, v => { showFa = v; refresh(); });
+  const on = t.levels ? level : 1;
+  const pick = choice('واژه‌ها', [[0, 'خاموش'], ...(t.levels ? [[1, 'کم'], [2, 'متوسط'], [3, 'زیاد']] : [[1, 'روشن']])], glossed ? on : 0, v => {
+    glossed = v > 0; store.set('gloss', glossed ? '1' : '0');
+    if (v && t.levels) { level = v; store.set('words', level); }
+    hide(); document.querySelectorAll('.ar span').forEach(w => w.gloss && explain(w));
+  });
+  const signs = choice('اعراب', [['', 'کامل'], ['simple', 'ساده']], simple ? 'simple' : '', v => {
+    const place = where();
+    simple = v === 'simple'; store.set('harakat', v); hide();
+    document.querySelectorAll('.ar').forEach(a => a.replaceChildren(...arabic(a.parts)));
+    go(place);
+  });
   const back = el('a', { className: 'back', href: '#/', 'aria-label': 'فهرست' }, el('span', {}, 'فهرست'));
   back.insertAdjacentHTML('afterbegin', '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>');
-  const more = tool('آ', 'اندازهٔ متن، ترجمه و حالت شب', () => more.setAttribute('aria-expanded', more.closest('.bar').classList.toggle('on')));
+  const more = tool('آ', 'تنظیمات خواندن', () => more.setAttribute('aria-expanded', more.closest('.bar').classList.toggle('on')));
   more.classList.add('more'); more.setAttribute('aria-expanded', 'false');
   now.dataset.at = now.dataset.page = '';
   let page = t.boxes[0].lines[0].at;
@@ -518,8 +616,9 @@ function reader(t) {
     return mark;
   };
   app.replaceChildren(
-    el('nav', { className: 'bar' }, el('div', {}, back, now, more, el('div', { className: 'tools' }, nightButton(), only, minus, plus))),
-    el('main', {},
+    el('nav', { className: 'bar' }, el('div', {}, back, now, nightButton(), more, el('div', { className: 'tools' }, only, pick, signs, sizes))),
+    el('main', { className: t.parts ? 'parts' : '' },
+      near(t, true),
       el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),
         t.from ? el('p', { className: 'who' }, el('b', {}, t.from), el('span', {}, t.how)) : null,
         t.arabic_title ? el('p', { className: 'orig', lang: 'ar' }, t.arabic_title) : null),
@@ -527,21 +626,24 @@ function reader(t) {
         el('ol', {}, ...t.boxes.map((b, i) => el('li', {}, el('a', { href: `#/${t.id}/${i + 1}`, onclick: e => { e.preventDefault(); jump(i + 1); } }, el('span', { className: 'num' }, fa(i + 1)), b.title))))),
       ...t.boxes.flatMap((b, i) => [turn(b.lines[0]), el('section', { className: 'faraz', id: 'f' + (i + 1) },
         el('h2', {}, el('span', { className: 'num' }, fa(i + 1)), b.title),
-        el('div', { className: 'pair' }, ...b.lines.flatMap(l => [turn(l), el('div', { className: 'band' + (l.open ? ' open' : '') },
-          el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), el('div', { className: 'fa' }, l.fa))]).filter(Boolean)))]).filter(Boolean),
-      following(t),
+        el('div', { className: 'pair' }, ...b.lines.flatMap(l => [turn(l), el('div', { className: 'band' + (l.open ? ' open' : '') + (l.part ? ' part' : '') },
+          Object.assign(el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), { parts: l.ar }), el('div', { className: 'fa' }, l.fa))]).filter(Boolean)))]).filter(Boolean),
+      near(t),
       el('p', { className: 'credit' }, t.credit)),
     toTop);
   refresh(); heading();
 }
-// The end of a text leads to the next one on the same shelf, which opens from its beginning.
-function following(t) {
-  const shelf = shelfOf(t), next = shelf.items[shelf.items.indexOf(t) + 1];
-  const a = el('a', { className: 'next', href: next ? '#/' + next.id : '#/' }, el('div', {},
-    el('span', {}, next ? `بعدی در «${shelf.label}»` : `پایان «${shelf.label}»`), el('b', {}, next ? next.title : 'بازگشت به فهرست')));
-  a.insertAdjacentHTML('beforeend', '<svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>');
-  if (next) a.addEventListener('click', () => store.set('place-' + next.id, 'null'));
-  return a;
+// The neighbours of a text on the shelf it was opened from. Only the next one at the end of a text opens from its beginning; the others open where the reader left them.
+function near(t, first = false) {
+  const { label, items } = shelfOf(t), i = items.indexOf(t), before = items[i - 1], after = items[i + 1];
+  const card = (to, side, note, name, path) => {
+    const a = el('a', { className: side, href: to ? '#/' + to.id : '#/', title: name }, el('div', {}, el('span', {}, note), el('b', {}, name)));
+    a.insertAdjacentHTML(side === 'before' ? 'afterbegin' : 'beforeend', `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`);
+    return a;
+  };
+  const next = after || !first ? card(after, 'after', after ? 'متن بعدی' : `پایان «${label}»`, after ? after.title : 'بازگشت به فهرست', 'M12.5 4l-6 6 6 6') : null;
+  if (after && !first) next.addEventListener('click', () => store.set('place-' + after.id, 'null'));
+  return el('nav', { className: 'near' + (first ? ' first' : ''), 'aria-label': `متن‌های «${label}»` }, before ? card(before, 'before', 'متن قبلی', before.title, 'M7.5 4l6 6-6 6') : null, next);
 }
 const now = el('div', { className: 'now' });
 function heading() {
@@ -583,6 +685,14 @@ function raise(row, behavior = motion()) {
   const bar = document.querySelector('.bar').getBoundingClientRect().height;
   scrollTo({ top: room(row.getBoundingClientRect().top + scrollY - bar - 4), behavior });
 }
+// In the tap mode the translation goes from one row to the other. The page is held still under the finger while rows above close.
+function reveal(row) {
+  if (showFa !== 'tap' || row.classList.contains('shown')) return;
+  const top = row.getBoundingClientRect().top;
+  document.querySelector('.shown')?.classList.remove('shown');
+  row.classList.add('shown');
+  scrollBy({ top: row.getBoundingClientRect().top - top, behavior: 'instant' });
+}
 function go(place) {
   const row = place && document.querySelectorAll('.band')[place[0]];
   if (!row) return;
@@ -622,7 +732,7 @@ let active = null;
 function hide() { if (active) active.setAttribute('aria-expanded', 'false'); active = null; pop.hidden = true; }
 function show(w) {
   hide(); active = w; w.setAttribute('aria-expanded', 'true');
-  pop.replaceChildren(el('b', { lang: 'ar' }, w.gloss[1]), w.gloss[2]);
+  pop.replaceChildren(w.gloss[2], level === 3 && w.gloss[4] ? el('small', {}, 'ریشه: ', el('span', { lang: 'ar' }, w.gloss[4])) : '');
   pop.style.left = '0px'; pop.hidden = false;
   const r = w.getClientRects()[0], width = pop.offsetWidth, height = pop.offsetHeight, view = root.clientWidth;
   const below = r.bottom + 6 + height < innerHeight;
@@ -638,11 +748,12 @@ document.addEventListener('click', e => {
   // A tap that closes a meaning, or ends a text selection, does only that.
   const row = !active && getSelection().isCollapsed && e.target.closest('.band');
   hide();
-  if (row) { document.querySelector('.found')?.classList.remove('found'); raise(row); }
+  if (row) { document.querySelector('.found')?.classList.remove('found'); reveal(row); raise(row); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') hide();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.w')) { e.preventDefault(); e.target === active ? hide() : show(e.target); }
+  else if (e.key === 'Enter' && showFa === 'tap' && e.target.matches?.('.band')) { hide(); reveal(e.target); raise(e.target); }
 });
 addEventListener('resize', hide);
 
@@ -661,7 +772,7 @@ function route() {
   // A shared link opens at its box once; after that the reader's own place counts.
   if (n) {
     const row = line && document.getElementById('f' + n)?.querySelectorAll('.band')[line - 1];
-    if (row) { row.classList.add('found'); raise(row, 'instant'); } else jump(n);
+    if (row) { row.classList.add('found'); reveal(row); raise(row, 'instant'); } else jump(n);
     history.replaceState(null, '', '#/' + t.id);
   }
 }

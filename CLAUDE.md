@@ -14,6 +14,8 @@ Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes 
 
 - `بازبینی-ترجمه‌ها.md` is the one list of translations that need the owner's review, across all texts. Whenever a text is added or changed, compare the doubtful lines with published translations, settle what they settle, and add the rest there in the same commit: next free number (numbers are never reused), one decision table per item, count and date at the top updated. When the owner answers, change `texts/` and move the item to the settled table.
 
+- Reading settings are the panel behind «آ» in the bar (`choice` in `tools/template.html`): translation on, on tap or off; words; vowel signs full or simple; size. `lighten` draws the simple signs from the full text at display time, so sources and `texts/` always keep every sign; it must leave each word with only one possible reading.
+
 ## Text format
 
 ```
@@ -34,7 +36,13 @@ credit: where the text came from, who translated it, whether it was reviewed
 Arabic line
 = its translation
 
+~
+(a line of its own before an Arabic line: a smaller unit of meaning begins here inside the box. Trial, only `quran-17` and `quran-36`. Use it where the speaker, the scene or the argument turns; two to four units in a box, none in a short box that is one picture)
+
 * word exactly as written in the line, without an attached وَ فَ بِ لِ كَ: its meaning
+*1 a rare word, written the same way: its meaning
 ```
+
+Word levels (trial, only `quran-17` and `quran-36`): a text with `words: all` in its head shows the reader a choice of کم (only `*1`), متوسط (`*1` and `*`, the default) and زیاد (also the words of `words.md`, with their root). `words.md` holds each frequent form once, `root | form=meaning | form`; a meaning written in the box wins over it, so a word used in an unusual sense gets its own `*` line. Forms are matched without vowels unless the entry itself has vowels, which is how look-alikes are told apart (`كَفُورًا` and `كُفُورًا`).
 
 In Quranic text a verse ends with its number in parentheses, `(۳)`, and no comma or full stop may be added: the line breaks do that work. A verse may be split over several lines.

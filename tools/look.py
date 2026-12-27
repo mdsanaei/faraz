@@ -1,6 +1,6 @@
 """Check a built text in a real browser and take one picture: python -X utf8 tools/look.py <id> <out.png>
 
-Checks: the reading place comes back after leaving, rows level with each other, a tapped row goes to the top, the text heads the recent list and is found by its Arabic and its translation, no sideways scroll at the largest size, every meaning opens on screen, no errors.
+Checks: the reading place comes back after leaving, rows level with each other, a tapped row goes to the top (and in the tap mode only its own translation is open), the text heads the recent list and is found by its Arabic and its translation, no sideways scroll at the largest size, every meaning opens on screen, no errors.
 """
 import io
 import sys
@@ -15,6 +15,11 @@ LEVEL = """[...document.querySelectorAll('.band')].filter(b => { const [a, f] = 
   return Math.abs(a.top - f.top) > 1 || Math.abs(a.bottom - f.bottom) > 1 }).length"""
 POPS = """() => { let n = 0; for (const w of document.querySelectorAll('.w')) { w.scrollIntoView({block: 'center', behavior: 'instant'}); w.click();
   const r = document.getElementById('pop').getBoundingClientRect(); if (!r.width || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) n++; w.click() } return n }"""
+TAP = """() => { const bar = document.querySelector('.bar').getBoundingClientRect().bottom; let n = 0;
+  for (const b of document.querySelectorAll('.band')) { b.querySelector('.ar').click();
+    const open = [...document.querySelectorAll('.band .fa')].filter(f => f.offsetHeight), t = b.getBoundingClientRect().top - bar;
+    if (open.length !== 1 || open[0].parentNode !== b || t < 0 || t > 8) n++ } return n }"""
+PLUS = ".tools .choice:last-child button:last-child"
 RAISE = """() => { const bar = document.querySelector('.bar').getBoundingClientRect().bottom; let n = 0;
   for (const b of document.querySelectorAll('.band')) { b.querySelector('.ar').click();
     const t = b.getBoundingClientRect().top - bar; if (t < 0 || t > 8) n++ } return n }"""
@@ -29,6 +34,14 @@ with sync_playwright() as p:
         shots.append(Image.open(io.BytesIO(page.screenshot(full_page=True))))
         bad += (n := page.evaluate(RAISE))
         print(f"{width}px: {n} tapped rows not at the top")
+        page.click(".more")
+        page.click(".tools .choice:first-child button:nth-child(2)")
+        page.click(".more")
+        bad += (n := page.evaluate(TAP))
+        print(f"{width}px: {n} tapped rows without their own translation alone, in the tap mode")
+        page.click(".more")
+        page.click(".tools .choice:first-child button:first-child")
+        page.click(".more")
         page.evaluate("scrollTo(0, 0)")
         if width > 720:
             bad += (n := page.evaluate(LEVEL))
@@ -45,8 +58,8 @@ with sync_playwright() as p:
             page.wait_for_selector(".band")
             page.wait_for_timeout(200)
             moved.append(page.evaluate("where()"))
-            page.click(".more")  # on a phone the tools are behind one button
-            page.click(".bar button:last-child")
+            page.click(".more")  # the tools are behind one button
+            page.click(PLUS)
             moved.append(page.evaluate("where()"))
             lost = sum(m is None or abs(sum(m) - sum(before)) > .1 for m in moved)
             if lost:
@@ -60,8 +73,9 @@ with sync_playwright() as p:
             print(f"reading place lost in {lost} of 3 cases (left and returned, reloaded, resized)")
             if not page.locator(".tools").is_visible():
                 page.click(".more")
-            while page.locator(".bar button:last-child").is_enabled():
-                page.click(".bar button:last-child")
+            while page.locator(PLUS).is_enabled():
+                page.click(PLUS)
+            page.click(".choice:nth-child(2) button:last-child")  # every meaning, not only those of the usual level
             page.click(".more")  # an open panel takes the first tap
             bad += (o := page.evaluate("Math.max(0, document.documentElement.scrollWidth - innerWidth)")) + (n := page.evaluate(POPS))
             print(f"phone: {o}px overflow, {n} meanings off screen")

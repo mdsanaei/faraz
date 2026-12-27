@@ -25,6 +25,7 @@ CHARS = "\u0621-\u065f\u066e-\u06d3\u06d5-\u06dc\u06df-\u06e8\u06ea-\u06ed\u08d3
 AYAH = re.compile(r"\s*\(([0-9۰-۹٠-٩]+)\)")
 MUSHAF = json.loads((TOOLS / "mushaf.json").read_text(encoding="utf-8"))
 PREFIX = "(?:وَ|فَ)?(?:بِ|لِ|كَ)?"
+VOWELS = re.compile("[\u064b-\u065f\u0670]")
 
 
 def read(path):
@@ -37,46 +38,105 @@ def words(text):
     return re.sub(f"[^{CHARS}]+", " ", text).split()
 
 
+def glossary():
+    """words.md as {form: (meaning, root)}. A form written with vowels is matched with them, any other without."""
+    forms, twice = {}, []
+    for line in read(ROOT / "words.md").splitlines():
+        if line.startswith("#") or " | " not in line:
+            continue
+        root, *cells = [c.strip() for c in line.split("|")]
+        for cell in cells:
+            form, _, meaning = (s.strip() for s in cell.partition("="))
+            if form in forms:
+                twice.append(form)
+            forms[form] = (meaning, "" if root == "-" else " ".join(root))
+    if twice:
+        sys.exit("words.md lists a form twice: " + ", ".join(twice))
+    return forms
+
+
+def lookup(word, forms):
+    """(headword, meaning, root) of a word, taking off an attached waw, fa, ba, lam or kaf when needed."""
+    for start in dict.fromkeys(m.end() for p in ("", "[وف]َ", "[بلك][َِ]", "[وف]َ[بلك][َِ]") if (m := re.match(p, word))):
+        for form in (word[start:], VOWELS.sub("", word[start:])):
+            if form in forms:
+                return word[start:], *forms[form]
+    return None
+
+
+def add_common(parts, forms):
+    """Give the words that have no meaning of their own in the box the one in words.md, at level 3."""
+    out = []
+    for part in parts:
+        if isinstance(part, list):
+            hit = lookup(part[1], forms) or lookup(part[0], forms)
+            out.append(part + ([hit[2]] if hit and hit[2] else []))
+        elif isinstance(part, dict):
+            out.append(part)
+        else:
+            for piece in re.split(f"([{CHARS}]+)", part):
+                hit = lookup(piece, forms) if piece else None
+                if hit and hit[1]:
+                    out.append([piece, hit[0], hit[1], 3] + ([hit[2]] if hit[2] else []))
+                elif piece and out and isinstance(out[-1], str):
+                    out[-1] += piece
+                elif piece:
+                    out.append(piece)
+    return out
+
+
 def parse(path):
     raw = read(path)
     _, head, body = raw.split("---\n", 2)
     meta = dict((s.strip() for s in line.split(":", 1)) for line in head.splitlines() if line.strip())
-    boxes, errors, pending = [], [], None
+    boxes, errors, pending, part = [], [], None, False
     for no, line in enumerate(body.splitlines(), head.count("\n") + 3):
         line = line.strip()
         if not line:
             continue
+        if part and (line.startswith("## ") or line.startswith("*")):
+            errors.append(f"line {no}: the '~' above has no Arabic line after it")
+            part = False
         if line.startswith("## "):
             boxes.append({"title": line[3:].strip(), "lines": [], "words": []})
         elif not boxes:
             errors.append(f"line {no}: text before the first '## ' box title")
+        elif line == "~":
+            if part or not boxes[-1]["lines"]:
+                errors.append(f"line {no}: '~' separates two parts of a box, so it needs a line before and after it")
+            part = True
         elif line.startswith("= "):
             if pending is None:
                 errors.append(f"line {no}: translation without an Arabic line above it")
             else:
                 pending["fa"] = line[2:].strip()
                 pending = None
-        elif line.startswith("* "):
-            word, _, gloss = line[2:].partition(":")
-            boxes[-1]["words"].append((word.strip(), gloss.strip(), no))
+        elif m := re.match(r"\*(1?) (.+?):(.*)", line):
+            boxes[-1]["words"].append((m[2].strip(), m[3].strip(), no, int(m[1] or 2)))
         else:
             if pending is not None:
                 errors.append(f"line {no}: the Arabic line above has no translation")
-            pending = {"ar": line.removeprefix("! "), "open": line.startswith("! ")}
+            pending = {"ar": line.removeprefix("! "), "open": line.startswith("! "), "part": part}
+            part = False
             boxes[-1]["lines"].append(pending)
+    if part:
+        errors.append("a '~' has no Arabic line after it")
     if pending is not None:
         errors.append("the last Arabic line has no translation")
     return meta, boxes, errors
 
 
-def segments(ar, glosses, used):
-    """Split an Arabic line into plain strings, [text, headword, gloss] and ayah numbers."""
+def segments(ar, glosses, used, forms):
+    """Split an Arabic line into plain strings, [text, headword, gloss] and ayah numbers.
+
+    With forms (the words of words.md) each gloss also has its level, and its root when known.
+    """
     marks = []
-    for word, gloss, no in glosses:
+    for word, gloss, no, level in glosses:
         for m in re.finditer(f"(?<![{CHARS}]){PREFIX}{re.escape(word)}(?![{CHARS}])", ar):
             used.add(no)
             if not any(m.start() < e and s < m.end() for s, e, _ in marks):
-                marks.append((m.start(), m.end(), [m.group(), word, gloss]))
+                marks.append((m.start(), m.end(), [m.group(), word, gloss] + ([level] if forms else [])))
     marks += [(m.start(), m.end(), {"ayah": m.group(1)}) for m in AYAH.finditer(ar)]
     out, pos = [], 0
     for start, end, item in sorted(marks, key=lambda x: x[0]):
@@ -86,6 +146,8 @@ def segments(ar, glosses, used):
         pos = end
     if pos < len(ar):
         out.append(ar[pos:])
+    if forms:
+        out = add_common(out, forms)
     # A lone waw belongs to the next word: never leave it at the end of a visual line.
     return [re.sub(r"(^|\s)وَ ", "\\1وَ\u00a0", s) if isinstance(s, str) else s for s in out]
 
@@ -107,22 +169,23 @@ def load(path):
         i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
         errors.append(f"differs from the source at word {i + 1}: source '{' '.join(a[i:i + 4])}' "
                       f"/ text '{' '.join(b[i:i + 4])}' ({len(a)} vs {len(b)} words)")
-    out = []
+    out, forms = [], glossary() if meta.get("words") == "all" else None
     for box in boxes:
         used = set()
-        lines = [{"ar": segments(l["ar"], box["words"], used), "fa": l["fa"], "open": l["open"]}
+        lines = [{"ar": segments(l["ar"], box["words"], used, forms), "fa": l["fa"], "open": l["open"], **({"part": 1} if l["part"] else {})}
                  for l in box["lines"]]
         if not lines:
             errors.append(f"box '{box['title']}' is empty")
         errors += [f"line {no}: '{w}' is not in box '{box['title']}'"
-                   for w, g, no in box["words"] if no not in used]
+                   for w, g, no, _ in box["words"] if no not in used]
         if meta["kind"] == "quran" and any(re.search("[،؛:.]", l["ar"]) for l in box["lines"]):
             errors.append(f"box '{box['title']}': no added punctuation inside Quranic text")
         out.append({"title": box["title"], "lines": lines})
     if meta["kind"] == "quran" and not errors:
         paginate(path.stem, out)
     return {"id": path.stem, **{k: meta.get(k, "") for k in ("title", "subtitle", "arabic_title", "kind", "credit")},
-            "from": who, "how": how,
+            "from": who, "how": how, **({"levels": 1} if forms else {}),
+            **({"parts": 1} if any("part" in l for box in out for l in box["lines"]) else {}),
             "boxes": out, "count": len(a)}, errors
 
 
