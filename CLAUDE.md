@@ -14,7 +14,15 @@ Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes 
 
 - `بازبینی-ترجمه‌ها.md` is the one list of translations that need the owner's review, across all texts. Whenever a text is added or changed, compare the doubtful lines with published translations, settle what they settle, and add the rest there in the same commit: next free number (numbers are never reused), one decision table per item, count and date at the top updated. When the owner answers, change `texts/` and move the item to the settled table.
 
-- Reading settings are the panel behind «آ» in the bar (`choice` in `tools/template.html`): translation on, on tap or off; words; vowel signs full or simple; size. `lighten` draws the simple signs from the full text at display time, so sources and `texts/` always keep every sign; it must leave each word with only one possible reading.
+- Translation sources and terms: for Quranic text the translation of Bahrampour is a main source; compare every verse with it (`draft.py fetch` saves it to `drafts/<id>.fa.txt`; also https://tanzil.net/#trans/fa.bahrampour/17:15), next to Makarem, Fooladvand and Ansarian, and copy no sentence from any of them. Where ours departs from it in meaning, there must be a reason. «رسول» is a term and is never translated: رسول, رسول خدا, رسولان (also for رسل and مرسلین), while نبی is پیامبر and نبی مرسل is «پیامبری مرسل». The exceptions are the angels of death in 6:61 and «فرستاده شده‌ایم» in 36:14 and 36:16, where it is the plain word.
+
+- Other fixed terms (agreed 2026-12-28): تقوا, متقین, «تقوا پیشه کنید» (تقوای خدا را پیشه کنید), but پروا where the object is not God (36:45); «آیه/آیات» for what is revealed, recited or expounded and «نشانه» for creation and miracles; «غیب», but بالغيب is «در نهان»; «ولیّ» for God and the infallibles and «اولیا» for the friends of God, otherwise سرپرست or دوست by context. Rare terms carry their meaning in parentheses, term first: ملکوت (فرمانروایی), حنیف (حق‌گرا), فاسق (نافرمان), فسق (نافرمانی), اولی‌الامر (صاحبان امر), and «ولیّ (سرپرست)» as a name of God. Unchanged: سکینه is آرامش, شهید is گواه, ذکر is یاد, یادآوری or پند by context.
+
+- Prostration: `sajda` in `tools/mushaf.json` holds, for each surah, the verse, whether it is obligatory by Shia law (32:15, 41:37, 53:62, 96:19; every other one is recommended) and the words with a line over them in the printed Medina mushaf (look at the page picture: files.quran.app/hafs/madani/width_1024/page<nnn>.png). The build refuses a surah that has ۩ but no entry. In 41 the sign stands at verse 38, as in the source, and the label at 37.
+
+- Pause signs have no width in the font: `stops` in `tools/template.html` gives each one its room and keeps it on the row of its word; `look.py` checks both.
+
+- Reading settings are the panel behind the gear button in the bar (`choice` in `tools/template.html`): translation on, on tap or off; words; vowel signs full or simple; the page-turn line on or off (off by default, surahs only; hidden marks stay in the document because `heading` reads the page from them); size. `lighten` draws the simple signs from the full text at display time, so sources and `texts/` always keep every sign; it must leave each word with only one possible reading.
 
 ## Text format
 

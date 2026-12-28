@@ -45,8 +45,8 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .home header { display: flex; align-items: center; gap: .5rem; }
 .home header h1 { margin-inline-end: auto; }
 .home header a, .home header button { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 .9rem; font-size: .95rem; }
-.home header button, .bar .night { padding: 0; }
-.night { display: grid; place-items: center; }
+.home header button, .bar .night, .bar .more { padding: 0; }
+.night, .bar .more { display: grid; place-items: center; }
 .home dl { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 .home dl div { padding: .9rem 1.25rem; }
 .home dl div + div { border-top: 1px solid var(--line); }
@@ -110,13 +110,12 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 @keyframes turned { from { color: var(--lapis); background: color-mix(in srgb, var(--lapis) 18%, transparent); } }
 .now b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; line-height: 1.5; }
 .now .num { margin-inline-end: .4rem; }
-.bar .more { font: 400 1.3rem/1 Matn, serif; }
 .bar > div { position: relative; }
 .tools { display: none; position: absolute; top: calc(100% + .35rem); inset-inline-end: clamp(.75rem, 3vw, 2rem); width: min(23rem, calc(100vw - 1.4rem)); padding: .8rem; gap: .7rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgb(0 0 0 / .16); }
 .on .tools { display: grid; }
 /* One row for each setting: its name, and every choice in sight. */
 .choice { display: flex; align-items: center; gap: .6rem; margin: 0; padding: 0; border: 0; }
-.choice > span { flex: 0 0 3.6rem; color: var(--soft); font-size: .88rem; }
+.choice > span { flex: 0 0 4rem; white-space: nowrap; color: var(--soft); font-size: .88rem; }
 .choice > div { flex: 1; display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .bar .choice button { flex: 1 1 auto; min-width: 0; height: 2.5rem; border: 0; border-radius: 0; padding: 0 .35rem; font-size: .88rem; white-space: nowrap; }
 .choice button + button { border-inline-start: 1px solid var(--line); }
@@ -148,7 +147,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .pair::after { inset-inline-end: 0; background: var(--facing); }
 .band { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ar, .fa { margin: 0 1.25rem; padding: .55rem 0; }
-.band + .band > * { border-top: 1px solid var(--line); }
+.band + .band > *, :where(.no-turns .turn) + .band > * { border-top: 1px solid var(--line); }
 .ar, .fa { text-align: justify; }
 .ar { font-family: Matn, serif; font-size: calc(1.72rem * var(--size)); line-height: 2.05; }
 .fa { font-size: calc(1.04rem * var(--size)); line-height: 2.05; align-self: stretch; display: flex; align-items: center; }
@@ -161,7 +160,9 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .turn::before, .turn::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, transparent, var(--line)); }
 .turn::after { background: linear-gradient(to right, transparent, var(--line)); }
 .faraz + .turn { margin-top: 1.4rem; }
-.turn + .faraz { margin-top: 1rem; }
+:root:not(.no-turns) .turn + .faraz { margin-top: 1rem; }
+/* Turned off by the reader: out of sight and out of the layout, but still in its place, because the bar reads the current page from it. */
+.no-turns .turn { position: absolute; visibility: hidden; margin-block: 0; }
 .pair .turn span { background: var(--ground); border: 1px solid var(--line); border-radius: 1rem; padding: 0 .7rem; }
 .open .ar, .open .fa { color: var(--rubric); }
 /* The row a search result opened, until another row is tapped. */
@@ -172,6 +173,14 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 /* The word whose meaning is open: marked in the text itself, so the meaning need not repeat it. */
 .w[aria-expanded=true] { --mark: color-mix(in srgb, var(--lapis) 20%, transparent); color: var(--lapis); background: var(--mark); box-shadow: 0 0 0 .1em var(--mark); text-decoration-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .ayah { color: var(--lapis); white-space: nowrap; }
+/* A pause sign has no width of its own in the font and would lie on the word before it: this is its room. */
+.waqf { margin-inline: .26em .06em; }
+.waqf.wide { margin-inline-start: .36em; }
+/* The words a prostration is for, under a line as in the printed mushaf, and at the end of the verse whether it is obligatory. */
+.sajda { --mark-line: var(--lapis); background: linear-gradient(var(--mark-line), var(--mark-line)) no-repeat 0 .36em / 100% 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sajda.must { --mark-line: var(--rubric); }
+.sajda-tag { display: inline-block; padding: 0 .6rem; border: 1px solid currentColor; border-radius: 1rem; color: var(--lapis); font: 500 .78rem/1.8 Vazirmatn, sans-serif; white-space: nowrap; vertical-align: middle; }
+.sajda-tag.must { color: var(--rubric); }
 .no-fa .fa, .no-fa .pair::after { display: none; }
 /* The translation of the tapped row only, under its Arabic. */
 .tap-fa { overflow-anchor: none; }
@@ -258,7 +267,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   .pair::before { width: 100%; }
   .pair::after { display: none; }
   .band { grid-template-columns: 1fr; padding: .3rem .85rem .45rem; }
-  .band + .band::before { content: ""; position: absolute; top: 0; inset-inline: .85rem; border-top: 1px solid var(--line); }
+  .band + .band::before, :where(.no-turns .turn) + .band::before { content: ""; position: absolute; top: 0; inset-inline: .85rem; border-top: 1px solid var(--line); }
   .band > .ar, .band > .fa { border-top: 0; margin: 0; padding: 0; }
   .parts .band.part { margin-top: .45rem; padding-top: .75rem; }
   .parts .band.part > * { padding-top: 0; }
@@ -343,10 +352,11 @@ const GUIDE = {
     ['رفتن به متن بعدی و قبلی', 'در آغاز و پایان هر متن، دو دکمه شما را به متن قبلی و بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر متن را از فهرست یک ماه یا یک عمل باز کرده باشید، ترتیب همان فهرست دنبال می‌شود.'],
     ['نوار پیشرفت', 'نوار باریک کنار صفحه نشان می‌دهد چه اندازه از متن را خوانده‌اید و چه اندازه مانده است.'],
     ['همیشه معلوم است کجا هستید', 'نام متن و شماره و عنوان فرازی که می‌خوانید بالای صفحه می‌ماند. در سوره‌ها شمارهٔ جزء و صفحه هم کنار نام سوره آمده است.'],
-    ['صفحه‌های قرآن', 'جایی که صفحهٔ قرآن چاپی عوض می‌شود، میان سطرها نشان کم‌رنگی با شمارهٔ صفحهٔ تازه آمده است. شماره‌ها بر پایهٔ قرآن ۶۰۴ صفحه‌ای به خط عثمان طه است.'],
+    ['صفحه‌های قرآن', 'جایی که صفحهٔ قرآن چاپی عوض می‌شود، می‌توانید میان سطرها نشان کم‌رنگی با شمارهٔ صفحهٔ تازه ببینید. این نشان در آغاز خاموش است و با «خط صفحه» در تنظیمات سوره‌ها روشن می‌شود. شمارهٔ جزء و صفحه در هر دو حالت بالای صفحه می‌ماند. شماره‌ها بر پایهٔ قرآن ۶۰۴ صفحه‌ای به خط عثمان طه است.'],
+    ['سجدهٔ واجب و مستحب', 'در پایان آیه‌های سجده نوشته شده است که سجدهٔ آن واجب است یا مستحب: واجب به رنگ سرخ و مستحب به رنگ آبی. مانند قرآن چاپی، بالای واژه‌هایی که سجده برای آن‌هاست خط کشیده شده است. در سورهٔ فصلت، نشان ۩ مانند قرآن‌های چاپی در پایان آیهٔ ۳۸ آمده، ولی به فتوای فقیهان شیعه سجده با آیهٔ ۳۷ واجب می‌شود و نوشتهٔ «سجدهٔ واجب» کنار همان آیه است.'],
     ['فهرست فرازها', 'در آغاز هر متن، عنوان همهٔ فرازها فهرست شده است و با لمس هر عنوان به همان فراز می‌روید.'],
     ['حالت شب', 'دکمهٔ ماه و خورشید رنگ صفحه را عوض می‌کند. تا وقتی آن را نزده‌اید، صفحه از تنظیم دستگاه شما پیروی می‌کند.'],
-    ['تنظیمات خواندن', 'دکمهٔ «آ» در بالای صفحه تنظیمات را باز می‌کند: اندازهٔ متن، ترجمه، معنی واژه‌ها و اعراب. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
+    ['تنظیمات خواندن', 'دکمهٔ چرخ‌دنده در بالای صفحه تنظیمات را باز می‌کند: ترجمه، معنی واژه‌ها، اعراب، اندازهٔ متن و در سوره‌ها خط جابه‌جایی صفحه. انتخاب شما برای دفعه‌های بعد می‌ماند.'],
     ['سه حالت ترجمه', 'ترجمه می‌تواند همیشه روشن باشد، یا خاموش، یا «با لمس»: در این حالت فقط متن عربی دیده می‌شود و هر بند را که لمس کنید، به بالای صفحه می‌آید و ترجمهٔ همان بند زیر آن باز می‌شود. با لمس بند دیگر، ترجمهٔ قبلی بسته می‌شود.'],
     ['اعراب ساده', 'در این حالت نشانه‌هایی که خواندن بدون آن‌ها هم روشن است پنهان می‌شود: سکون، و حرکت پیش از حرف کشیده؛ مانند «قالوا» به جای «قَالُوا» و «الحَمدُ» به جای «الْحَمْدُ». هر حرف بی‌نشانه یا ساکن است یا کشیده یا ناخوانا. متن اصلی دست نمی‌خورد و هر زمان می‌توانید به اعراب کامل برگردید.'],
     ['سه سطح معنی واژه‌ها', 'در سوره‌های یس و اسراء می‌توانید انتخاب کنید معنی چه تعداد واژه را ببینید: «کم» فقط واژه‌های دشوار، «متوسط» واژه‌هایی که بیشتر خوانندگان لازم دارند، و «زیاد» بیشتر واژه‌ها همراه با ریشهٔ آن‌ها.'],
@@ -379,7 +389,7 @@ const plain = s => [...s].map(c => SKIP.test(c) ? '' : SAME[c] || c).join('').re
 const pattern = words => new RegExp(words.map(w => w.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&')).join(' ?'), 'g');
 let rows = null, query = '', homeTop = 0;
 const everyRow = () => rows ??= texts.flatMap(t => t.boxes.flatMap((b, i) => b.lines.map((l, j) => {
-  const ar = l.ar.map(p => typeof p === 'string' ? p : p.ayah ? '' : p[0]).join('');
+  const ar = l.ar.flatMap(p => p.sajda || [p]).map(p => typeof p === 'string' ? p : p[0] ?? '').join('');
   return { t, ar, fa: l.fa, at: `#/${t.id}/${i + 1}/${j + 1}`, keys: [plain(ar), plain(l.fa)] };
 })));
 function find(words) {
@@ -461,7 +471,7 @@ function library() {
   const size = t => fa(t.boxes.length) + ' فراز';
   const found = (t, hits, words) => {
     const item = r => el('li', {}, el('a', { href: r.at }, el('div', {},
-      el('p', { className: 'a', lang: 'ar' }, ...marked(r.ar, words)), el('p', {}, ...marked(r.fa, words)))));
+      el('p', { className: 'a', lang: 'ar' }, ...marked(r.ar, words).flatMap(p => typeof p === 'string' ? stops(p) : p)), el('p', {}, ...marked(r.fa, words)))));
     const ul = el('ul', {}, ...hits.slice(0, 3).map(item));
     if (hits.length > 3) ul.append(el('li', {}, el('button', { type: 'button', onclick: e => {
       const more = hits.slice(3).map(item); e.target.parentNode.replaceWith(...more); more[0].firstChild.focus();
@@ -522,11 +532,13 @@ let size = SIZES.indexOf(+store.get('size', 1)); if (size < 0) size = SIZES.inde
 // The translation: '1' beside every row, 'tap' only for the row last tapped, '0' off.
 let showFa = store.get('fa', '1'); if (!['1', 'tap', '0'].includes(showFa)) showFa = '1';
 let simple = store.get('harakat', '') === 'simple';
+let turns = store.get('turns', '0') === '1'; // off unless the reader asks for it: the mark where the printed mushaf turns its page
 
 function settings() {
   root.style.setProperty('--size', SIZES[size]);
   root.classList.toggle('no-fa', showFa !== '1');
   root.classList.toggle('tap-fa', showFa === 'tap');
+  root.classList.toggle('no-turns', !turns);
 }
 /* ---------- simple vowel signs ----------
    What the reader can tell without a sign is left out, as in the Iranian printings of the Quran: every sukun, and the short vowel before the long letter that already carries it.
@@ -562,9 +574,15 @@ function explain(w) {
   if (off) return ['tabindex', 'role', 'aria-expanded'].forEach(a => w.removeAttribute(a));
   w.tabIndex = 0; w.setAttribute('role', 'button'); w.setAttribute('aria-expanded', 'false');
 }
+// A pause sign stays on the row of the word before it, beside the word and not on it; the sign of prostration stays on that row too.
+function stops(text) {
+  return text.replace(/ ۩/g, '\u00a0۩').split(/ +(?=[\u06d6-\u06dc])/).flatMap((s, i) => i ? [el('span', { className: s[0] === '\u06d6' ? 'waqf wide' : 'waqf' }, '\u200c' + s[0]), s.slice(1)] : s);
+}
 function arabic(parts) {
-  return parts.map(p => {
-    if (typeof p === 'string') return simple ? lighten(p) : p;
+  return parts.flatMap(p => {
+    if (typeof p === 'string') return stops(simple ? lighten(p) : p);
+    if (p.sajda) return el('span', { className: 'sajda' + (p.must ? ' must' : '') }, ...arabic(p.sajda));
+    if (p.tag) return el('span', { className: 'sajda-tag' + (p.must ? ' must' : ''), lang: 'fa' }, p.tag);
     if (p.ayah) return el('span', { className: 'ayah' }, '\u00a0\u06dd' + p.ayah.replace(/[0-9۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩'[d >= '۰' ? d.charCodeAt(0) - 0x6f0 : +d]));
     const w = el('span', {}, simple ? lighten(p[0]) : p[0]);
     w.gloss = p; explain(w); return w;
@@ -602,9 +620,11 @@ function reader(t) {
     document.querySelectorAll('.ar').forEach(a => a.replaceChildren(...arabic(a.parts)));
     go(place);
   });
+  const pages = t.boxes[0].lines[0].at ? choice('خط صفحه', [['1', 'روشن'], ['0', 'خاموش']], turns ? '1' : '0', v => { turns = v === '1'; store.set('turns', v); refresh(); }) : null;
   const back = el('a', { className: 'back', href: '#/', 'aria-label': 'فهرست' }, el('span', {}, 'فهرست'));
   back.insertAdjacentHTML('afterbegin', '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>');
-  const more = tool('آ', 'تنظیمات خواندن', () => more.setAttribute('aria-expanded', more.closest('.bar').classList.toggle('on')));
+  const more = tool('', 'تنظیمات خواندن', () => more.setAttribute('aria-expanded', more.closest('.bar').classList.toggle('on')));
+  more.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
   more.classList.add('more'); more.setAttribute('aria-expanded', 'false');
   now.dataset.at = now.dataset.page = '';
   let page = t.boxes[0].lines[0].at;
@@ -616,7 +636,7 @@ function reader(t) {
     return mark;
   };
   app.replaceChildren(
-    el('nav', { className: 'bar' }, el('div', {}, back, now, nightButton(), more, el('div', { className: 'tools' }, only, pick, signs, sizes))),
+    el('nav', { className: 'bar' }, el('div', {}, back, now, nightButton(), more, el('div', { className: 'tools' }, ...[only, pick, signs, pages, sizes].filter(Boolean)))),
     el('main', { className: t.parts ? 'parts' : '' },
       near(t, true),
       el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),

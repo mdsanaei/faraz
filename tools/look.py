@@ -19,6 +19,10 @@ TAP = """() => { const bar = document.querySelector('.bar').getBoundingClientRec
   for (const b of document.querySelectorAll('.band')) { b.querySelector('.ar').click();
     const open = [...document.querySelectorAll('.band .fa')].filter(f => f.offsetHeight), t = b.getBoundingClientRect().top - bar;
     if (open.length !== 1 || open[0].parentNode !== b || t < 0 || t > 8) n++ } return n }"""
+# Every pause sign: on the row of the word before it, and clear of that word.
+STOPS = """() => [...document.querySelectorAll('.ar .waqf')].filter(s => { const w = document.createTreeWalker(s.closest('.ar'), NodeFilter.SHOW_TEXT); w.currentNode = s.firstChild;
+  let t = w.previousNode(); while (t && !t.data.trim()) t = w.previousNode(); const r = document.createRange(); r.setStart(t, t.data.trimEnd().length - 1); r.setEnd(t, t.data.trimEnd().length);
+  const a = r.getBoundingClientRect(), b = s.getBoundingClientRect(), em = parseFloat(getComputedStyle(s).fontSize); return Math.abs(a.top - b.top) > 2 || a.left - b.right < .2 * em }).length"""
 PLUS = ".tools .choice:last-child button:last-child"
 RAISE = """() => { const bar = document.querySelector('.bar').getBoundingClientRect().bottom; let n = 0;
   for (const b of document.querySelectorAll('.band')) { b.querySelector('.ar').click();
@@ -32,6 +36,8 @@ with sync_playwright() as p:
         page.goto(URL)
         page.wait_for_selector(".band")
         shots.append(Image.open(io.BytesIO(page.screenshot(full_page=True))))
+        bad += (n := page.evaluate(STOPS))
+        print(f"{width}px: {n} pause signs away from their word or on it")
         bad += (n := page.evaluate(RAISE))
         print(f"{width}px: {n} tapped rows not at the top")
         page.click(".more")
@@ -75,6 +81,8 @@ with sync_playwright() as p:
                 page.click(".more")
             while page.locator(PLUS).is_enabled():
                 page.click(PLUS)
+            bad += (n := page.evaluate(STOPS))
+            print(f"phone, largest size: {n} pause signs away from their word or on it")
             page.click(".choice:nth-child(2) button:last-child")  # every meaning, not only those of the usual level
             page.click(".more")  # an open panel takes the first tap
             bad += (o := page.evaluate("Math.max(0, document.documentElement.scrollWidth - innerWidth)")) + (n := page.evaluate(POPS))

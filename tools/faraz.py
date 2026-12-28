@@ -25,6 +25,7 @@ CHARS = "\u0621-\u065f\u066e-\u06d3\u06d5-\u06dc\u06df-\u06e8\u06ea-\u06ed\u08d3
 AYAH = re.compile(r"\s*\(([0-9۰-۹٠-٩]+)\)")
 MUSHAF = json.loads((TOOLS / "mushaf.json").read_text(encoding="utf-8"))
 PREFIX = "(?:وَ|فَ)?(?:بِ|لِ|كَ)?"
+FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 VOWELS = re.compile("[\u064b-\u065f\u0670]")
 
 
@@ -152,6 +153,29 @@ def segments(ar, glosses, used, forms):
     return [re.sub(r"(^|\s)وَ ", "\\1وَ\u00a0", s) if isinstance(s, str) else s for s in out]
 
 
+def sajda(tid, boxes):
+    """Overline the words a prostration is for, and say at the end of its verse whether it is obligatory.
+
+    Works on the finished boxes, through the `line` function that splits a line again around those words.
+    """
+    entry = MUSHAF["sajda"].get(tid.split("-")[1])
+    lines = [l for box in boxes for l in box["lines"]]
+    if not entry:
+        return ["it has the sign of prostration; add the surah to 'sajda' in tools/mushaf.json"] if any("۩" in l["text"] for l in lines) else []
+    phrase, must = unicodedata.normalize("NFC", entry["words"]), {"must": 1} if entry["must"] else {}
+    at = [l for l in lines if phrase in l["text"]]
+    end = [l for l in lines if {"ayah": str(entry["ayah"]).translate(FA)} in l["ar"]]
+    if not at and not end:
+        return []  # one verse alone, and not this one
+    if len(at) != 1 or len(end) != 1 or at[0]["text"].count(phrase) != 1:
+        return ["the words or the verse of the prostration in tools/mushaf.json do not match the text"]
+    before, _, after = at[0]["text"].partition(phrase)
+    split = at[0]["split"]
+    at[0]["ar"] = split(before) + [{"sajda": split(phrase), **must}] + split(after)
+    end[0]["ar"] += [" ", {"tag": "سجدهٔ واجب" if entry["must"] else "سجدهٔ مستحب", **must}]
+    return []
+
+
 def load(path):
     meta, boxes, errors = parse(path)
     errors += [f"front matter: '{k}' is missing" for k in REQUIRED if not meta.get(k)]
@@ -172,7 +196,8 @@ def load(path):
     out, forms = [], glossary() if meta.get("words") == "all" else None
     for box in boxes:
         used = set()
-        lines = [{"ar": segments(l["ar"], box["words"], used, forms), "fa": l["fa"], "open": l["open"], **({"part": 1} if l["part"] else {})}
+        split = lambda ar, box=box, used=used: segments(ar, box["words"], used, forms)
+        lines = [{"ar": split(l["ar"]), "text": l["ar"], "split": split, "fa": l["fa"], "open": l["open"], **({"part": 1} if l["part"] else {})}
                  for l in box["lines"]]
         if not lines:
             errors.append(f"box '{box['title']}' is empty")
@@ -183,6 +208,9 @@ def load(path):
         out.append({"title": box["title"], "lines": lines})
     if meta["kind"] == "quran" and not errors:
         paginate(path.stem, out)
+        errors += sajda(path.stem, out)
+    for line in (l for box in out for l in box["lines"]):
+        del line["text"], line["split"]
     return {"id": path.stem, **{k: meta.get(k, "") for k in ("title", "subtitle", "arabic_title", "kind", "credit")},
             "from": who, "how": how, **({"levels": 1} if forms else {}),
             **({"parts": 1} if any("part" in l for box in out for l in box["lines"]) else {}),
@@ -193,7 +221,7 @@ def paginate(tid, boxes):
     """Give each line of a surah its [page, juz] in the mushaf: those of the first verse number at or after it."""
     sura, at = int(tid.split("-")[1]), None
     for line in reversed([l for box in boxes for l in box["lines"]]):
-        ayah = next((int(p["ayah"]) for p in line["ar"] if isinstance(p, dict)), None)
+        ayah = next((int(p["ayah"]) for p in line["ar"] if isinstance(p, dict) and "ayah" in p), None)
         if ayah:
             at = [bisect.bisect(MUSHAF[k], [sura, ayah]) for k in ("pages", "juz")]
         line["at"] = at

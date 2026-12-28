@@ -119,8 +119,9 @@ def surah(tid, n, only=0):
     def norm(t):
         return unicodedata.normalize("NFC", t.replace("\ufeff", "")).strip()
     with ThreadPoolExecutor() as pool:
-        a, b = pool.map(get, [f"https://api.alquran.cloud/v1/surah/{n}/quran-simple",
-                              f"https://api.quran.com/api/v4/quran/verses/imlaei?chapter_number={n}"])
+        a, b, published = pool.map(get, [f"https://api.alquran.cloud/v1/surah/{n}/quran-simple",
+                              f"https://api.quran.com/api/v4/quran/verses/imlaei?chapter_number={n}",
+                              f"https://api.alquran.cloud/v1/surah/{n}/fa.bahrampour"])
     verses = [norm(v["text"]) for v in a["data"]["ayahs"]]
     other = [norm(v["text_imlaei"]) for v in b["verses"]]
     basmala = ""
@@ -144,6 +145,11 @@ def surah(tid, n, only=0):
     (ROOT / "sources" / f"{tid}.txt").write_text(
         f"# source: https://tanzil.net/ (Simple text, through api.alquran.cloud)\n# cross-checked {date.today()}: quran.com ({wording} wording differences)\n{text}\n",
         encoding="utf-8", newline="\n")
+    # Bahrampour's translation is a main source for judging ours: compare every verse with it, copy none of its sentences.
+    (ROOT / "drafts").mkdir(exist_ok=True)
+    (ROOT / "drafts" / f"{tid}.fa.txt").write_text("\n".join(f"{i} {v['text']}" for i, v in enumerate(published["data"]["ayahs"], 1) if only in (0, i)) + "\n",
+                                                   encoding="utf-8", newline="\n")
+    print(f"Bahrampour's translation, to compare with: drafts/{tid}.fa.txt")
     for i, v in enumerate(verses, 1):
         if only in (0, i):
             print(1 if only else i, " ".join(bare(v).split()))
