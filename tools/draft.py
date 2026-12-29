@@ -119,9 +119,10 @@ def surah(tid, n, only=0):
     def norm(t):
         return unicodedata.normalize("NFC", t.replace("\ufeff", "")).strip()
     with ThreadPoolExecutor() as pool:
-        a, b, published = pool.map(get, [f"https://api.alquran.cloud/v1/surah/{n}/quran-simple",
+        a, b, published, whole = pool.map(get, [f"https://api.alquran.cloud/v1/surah/{n}/quran-simple",
                               f"https://api.quran.com/api/v4/quran/verses/imlaei?chapter_number={n}",
-                              f"https://api.alquran.cloud/v1/surah/{n}/fa.bahrampour"])
+                              f"https://api.alquran.cloud/v1/surah/{n}/fa.bahrampour",
+                              f"https://api.alquran.cloud/v1/surah/{n}/fa.fooladvand"])
     verses = [norm(v["text"]) for v in a["data"]["ayahs"]]
     other = [norm(v["text_imlaei"]) for v in b["verses"]]
     basmala = ""
@@ -147,9 +148,16 @@ def surah(tid, n, only=0):
         encoding="utf-8", newline="\n")
     # Bahrampour's translation is a main source for judging ours: compare every verse with it, copy none of its sentences.
     (ROOT / "drafts").mkdir(exist_ok=True)
-    (ROOT / "drafts" / f"{tid}.fa.txt").write_text("\n".join(f"{i} {v['text']}" for i, v in enumerate(published["data"]["ayahs"], 1) if only in (0, i)) + "\n",
-                                                   encoding="utf-8", newline="\n")
-    print(f"Bahrampour's translation, to compare with: drafts/{tid}.fa.txt")
+    # Every digital copy of it is cut at about 250 characters, so a long verse is followed by the whole of Fooladvand's.
+    lines, cut = [], []
+    for i, (v, w) in enumerate(zip(published["data"]["ayahs"], whole["data"]["ayahs"]), 1):
+        if only in (0, i):
+            lines.append(f"{i} {v['text']}")
+            if len(v["text"]) >= 240:
+                cut.append(i)
+                lines.append(f"{i} [cut above; Fooladvand:] {w['text']}")
+    (ROOT / "drafts" / f"{tid}.fa.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"Bahrampour's translation, to compare with: drafts/{tid}.fa.txt" + (f"; cut in the source, so Fooladvand is added: {cut}" if cut else ""))
     for i, v in enumerate(verses, 1):
         if only in (0, i):
             print(1 if only else i, " ".join(bare(v).split()))
