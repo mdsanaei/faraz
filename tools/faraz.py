@@ -1,7 +1,7 @@
 """Verify every text in texts/ against its source and build the single-page app in docs/.
 
     python -X utf8 tools/faraz.py          verify + build
-    python -X utf8 tools/faraz.py check    verify only
+    python -X utf8 tools/faraz.py check    verify only; ids after it limit it to those texts
 
 Format of texts/<id>.md is described in CLAUDE.md. Console output is English on purpose.
 """
@@ -39,27 +39,46 @@ def words(text):
     return re.sub(f"[^{CHARS}]+", " ", text).split()
 
 
-def glossary():
-    """words.md as {form: (meaning, root)}. A form written with vowels is matched with them, any other without."""
+def glossary(group="all"):
+    """words.md as {form: (meaning, root)}. A form written with vowels is matched with them, any other without.
+
+    The entries of words/<group>.md, when a text names one, come first.
+    """
+    own = {} if group == "all" else entries(ROOT / "words" / f"{group}.md")
+    # A vowelled form of words.md must not get ahead of the group's own unvowelled one.
+    return own | {form: entry for form, entry in entries(ROOT / "words.md").items()
+                  if form not in own and VOWELS.sub("", form).lstrip("~") not in own}
+
+
+def entries(path):
     forms, twice = {}, []
-    for line in read(ROOT / "words.md").splitlines():
+    for line in read(path).splitlines():
         if line.startswith("#") or " | " not in line:
             continue
         root, *cells = [c.strip() for c in line.split("|")]
         for cell in cells:
             form, _, meaning = (s.strip() for s in cell.partition("="))
-            if form in forms:
+            if form in forms or "~" + skeleton(form) in forms:
                 twice.append(form)
             forms[form] = (meaning, "" if root == "-" else " ".join(root))
+            if VOWELS.search(form) and (form[-1] == "\u0651" or not VOWELS.match(form[-1])):  # no vowel on the last letter: any case and spelling of it
+                forms["~" + skeleton(form)] = forms.pop(form)
     if twice:
-        sys.exit("words.md lists a form twice: " + ", ".join(twice))
+        sys.exit(f"{path.name} lists a form twice: " + ", ".join(twice))
     return forms
+
+
+def skeleton(word):
+    """A vowelled word without what differs between spellings and cases: its last vowel, sukun, the vowel before a long letter."""
+    word = re.sub("[\u064b-\u064d\u0670\u0652]", "", word)
+    word = re.sub("\u064e(?=[اى])|\u064f(?=و(?![\u064e-\u0651]))|\u0650(?=ي(?![\u064e-\u0651]))", "", word)
+    return re.sub("[\u064e-\u0650]+$", "", word)
 
 
 def lookup(word, forms):
     """(headword, meaning, root) of a word, taking off an attached waw, fa, ba, lam or kaf when needed."""
     for start in dict.fromkeys(m.end() for p in ("", "[وف]َ", "[بلك][َِ]", "[وف]َ[بلك][َِ]") if (m := re.match(p, word))):
-        for form in (word[start:], VOWELS.sub("", word[start:])):
+        for form in (word[start:], "~" + skeleton(word[start:]), VOWELS.sub("", word[start:])):
             if form in forms:
                 return word[start:], *forms[form]
     return None
@@ -193,7 +212,7 @@ def load(path):
         i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
         errors.append(f"differs from the source at word {i + 1}: source '{' '.join(a[i:i + 4])}' "
                       f"/ text '{' '.join(b[i:i + 4])}' ({len(a)} vs {len(b)} words)")
-    out, forms = [], glossary() if meta.get("words") == "all" else None
+    out, forms = [], glossary(meta["words"]) if meta.get("words") else None
     for box in boxes:
         used = set()
         split = lambda ar, box=box, used=used: segments(ar, box["words"], used, forms)
@@ -234,6 +253,8 @@ def b64(path):
 def main():
     texts, failed = [], False
     for path in sorted((ROOT / "texts").glob("*.md"), key=lambda p: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", p.stem)]):
+        if sys.argv[2:] and path.stem not in sys.argv[2:]:  # check <id> ... looks at these alone
+            continue
         text, errors = load(path)
         for e in errors:
             print(f"FAIL {path.name}: {e}")
@@ -244,7 +265,7 @@ def main():
         texts.append(text)
     if failed or not texts:
         sys.exit("Nothing was built." if failed else "No texts found.")
-    if sys.argv[1:] == ["check"]:
+    if sys.argv[1:2] == ["check"]:
         return
     docs = ROOT / "docs"
     docs.mkdir(exist_ok=True)

@@ -4,6 +4,7 @@ subtitle: آیهٔ ۲۵۵ سورهٔ بقره
 kind: quran
 source: sources/quran-2-255.txt
 credit: متن عربی از tanzil.net، مقابله‌شده با quran.com. ترجمه، عنوان‌ها و معنی واژه‌ها کار هوش مصنوعی (Claude) است و بازبینی کارشناسی نشده است.
+words: quran
 ---
 
 ## زندهٔ پاینده

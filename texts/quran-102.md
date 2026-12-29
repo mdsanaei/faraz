@@ -4,6 +4,7 @@ subtitle: سورهٔ صدودوم قرآن
 kind: quran
 source: sources/quran-102.txt
 credit: متن عربی از tanzil.net، مقابله‌شده با quran.com. ترجمه، عنوان‌ها و معنی واژه‌ها کار هوش مصنوعی (Claude) است و بازبینی کارشناسی نشده است.
+words: quran
 ---
 
 ## سرگرم افزون‌خواهی

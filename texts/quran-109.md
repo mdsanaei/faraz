@@ -4,6 +4,7 @@ subtitle: سورهٔ صدونهم قرآن
 kind: quran
 source: sources/quran-109.txt
 credit: متن عربی از tanzil.net، مقابله‌شده با quran.com. ترجمه، عنوان‌ها و معنی واژه‌ها کار هوش مصنوعی (Claude) است و بازبینی کارشناسی نشده است.
+words: quran
 ---
 
 ## دین شما برای شما، دین من برای من

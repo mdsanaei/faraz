@@ -9,6 +9,7 @@ Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes 
 - `python -X utf8 tools/faraz.py` verifies and builds; `... check` only verifies. It refuses to build when one word or vowel differs from the source, a line has no translation, or a listed word is not in its box.
 
 - `python -X utf8 tools/draft.py` with no arguments explains the short way to add a text: `fetch` numbers the clauses of the source, a draft refers to them by number, `make` fills in the vocalised Arabic. Nobody retypes Arabic. `drafts/` is not in git; later corrections go straight into `texts/`.
+- `python -X utf8 tools/refine.py` with no arguments explains how to divide a text again, mark its smaller units and give its words levels without retyping Arabic. For a surah `show` also prints the sections of Tafsir al-Mizan (`tools/mizan.json`): no box crosses the boundary of a section unless its reason is written in `credit`.
 - The guide page (`#/guide`) is the `GUIDE` object in `tools/template.html`. When a reader-facing feature is added or changed, update it in the same commit.
 - `python -X utf8 tools/look.py <id> <out.png>` checks a built text in a browser at both widths.
 
@@ -45,12 +46,12 @@ Arabic line
 = its translation
 
 ~
-(a line of its own before an Arabic line: a smaller unit of meaning begins here inside the box. Trial, only `quran-17` and `quran-36`. Use it where the speaker, the scene or the argument turns; two to four units in a box, none in a short box that is one picture)
+(a line of its own before an Arabic line: a smaller unit of meaning begins here inside the box. Use it where the speaker, the scene or the argument turns; two to four units in a box, none in a short box that is one picture)
 
 * word exactly as written in the line, without an attached وَ فَ بِ لِ كَ: its meaning
 *1 a rare word, written the same way: its meaning
 ```
 
-Word levels (trial, only `quran-17` and `quran-36`): a text with `words: all` in its head shows the reader a choice of کم (only `*1`), متوسط (`*1` and `*`, the default) and زیاد (also the words of `words.md`, with their root). `words.md` holds each frequent form once, `root | form=meaning | form`; a meaning written in the box wins over it, so a word used in an unusual sense gets its own `*` line. Forms are matched without vowels unless the entry itself has vowels, which is how look-alikes are told apart (`كَفُورًا` and `كُفُورًا`).
+Word levels: a text with `words: all` or `words: <group>` in its head shows the reader a choice of کم (only `*1`), متوسط (`*1` and `*`, the default) and زیاد (also the words of `words.md`, with their root). `words.md` holds each frequent form once, `root | form=meaning | form`; a meaning written in the box wins over it, so a word used in an unusual sense gets its own `*` line. Forms are matched without vowels unless the entry itself has vowels, which is how look-alikes are told apart (`كَفُورًا` and `كُفُورًا`); a vowelled entry without a vowel on its last letter covers every case ending and spelling of that form. `words/<group>.md` has the same shape and holds the forms of one family of texts; it comes before `words.md`; the surahs share the group `quran`. A box may still override both.
 
 In Quranic text a verse ends with its number in parentheses, `(۳)`, and no comma or full stop may be added: the line breaks do that work. A verse may be split over several lines.
