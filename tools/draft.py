@@ -19,6 +19,8 @@ A draft consumes the clauses in order; each line says only where it ENDS:
     4/كلمه*2 = translation    up to its second occurrence, counted from where the last line ended
     5. = translation          through clause 5, replacing its last mark with this one
     * كلمه: meaning           no vowels needed; may be several words
+    *1 كلمه: meaning          a rare word
+    ~                         a smaller unit begins inside the box
 """
 import difflib
 import html
@@ -246,7 +248,7 @@ def make(tid):
         line = raw.strip()
         if not line:
             continue
-        m = re.match(r"(! )?(\d+)(?:/([^\s=،؛.:؟*]+)(?:\*(\d))?)?([،؛.:؟]?)\s*=\s*(.+)", line)
+        m = re.match(r"(! )?(\d+)(?:/([^\s=،؛.:؟!*]+)(?:\*(\d))?)?([،؛.:؟!]?)\s*=\s*(.+)", line)
         if m:
             red, n, word, nth, mark, fa = m[1] or "", int(m[2]), m[3], int(m[4] or 1), m[5], m[6]
             hits = [i for i in range(pos, len(stream)) if stream[i][0] == n
@@ -266,13 +268,16 @@ def make(tid):
         elif line.startswith("## "):
             box = ""
             body += [line, ""]
-        elif line.startswith("* "):
-            word, _, gloss = line[2:].partition(":")
+        elif line == "~":
+            body += ["~", ""]
+        elif line.startswith(("* ", "*1 ")):
+            star, _, line = line.partition(" ")
+            word, _, gloss = line.partition(":")
             pattern = r"\s+".join("".join(f"{'[' + v + ']' if v else re.escape(c)}[{MARKS}ـ]*" for c in w
                                   for v in [{"ا": "اأإآٱ", "ي": "يىی", "ك": "كک"}.get(c)]) for w in bare(word).split())
             hit = re.search(f"(?<![{CHARS}]){PREFIX}({pattern})(?![{CHARS}])", box)
             if hit:
-                body.append(f"* {hit[1]}: {gloss.strip()}")
+                body.append(f"{star} {hit[1]}: {gloss.strip()}")
             else:
                 errors.append(f"draft line {no}: '{word}' is not in its box")
         elif not body:
@@ -291,7 +296,7 @@ def make(tid):
     given = {l.split(":")[0] for l in head}
     head += [f"{k}: {v}" for k, v in defaults.items() if k not in given and v]
     text = "---\n" + "\n".join(head) + "\n---\n\n" + "\n".join(body) + "\n"
-    text = re.sub(r"\n(\* .*)\n(## )", r"\n\1\n\n\2", text)
+    text = re.sub(r"\n(\*1? .*)\n(## )", r"\n\1\n\n\2", text)
     (ROOT / "texts" / f"{tid}.md").write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote texts/{tid}.md")
 

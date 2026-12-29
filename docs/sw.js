@@ -1,5 +1,5 @@
 // Network first, so a new text shows up as soon as the phone is online; the cache serves it offline.
-const CACHE = 'faraz-dcd36686f3bb';
+const CACHE = 'faraz-e2a99d6f6d67';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
