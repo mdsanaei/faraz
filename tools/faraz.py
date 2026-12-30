@@ -276,9 +276,10 @@ def main():
                        "__DATA__": data.replace("</", "<\\/")}.items():
         assert html.count(key) == 1, key
         html = html.replace(key, value)
-    (docs / "index.html").write_text(html, encoding="utf-8", newline="\n")
     sw = (TOOLS / "sw.js").read_text(encoding="utf-8")
     version = hashlib.sha256((html + sw).encode()).hexdigest()[:12]
+    assert html.count("__VERSION__") == 1
+    (docs / "index.html").write_text(html.replace("__VERSION__", version), encoding="utf-8", newline="\n")
     (docs / "sw.js").write_text(sw.replace("__VERSION__", version), encoding="utf-8", newline="\n")
     (docs / "manifest.webmanifest").write_bytes((TOOLS / "manifest.webmanifest").read_bytes())
     (docs / ".nojekyll").touch()

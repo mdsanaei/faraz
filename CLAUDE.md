@@ -14,6 +14,7 @@ Arabic texts (prayers, surahs, ziyarat, hadith, poems) split into meaning boxes 
 - `python -X utf8 tools/refine.py` with no arguments explains how to divide a text again, mark its smaller units and give its words levels without retyping Arabic. For a surah `show` also prints the sections of Tafsir al-Mizan (`tools/mizan.json`): no box crosses the boundary of a section unless its reason is written in `credit`.
 - The guide page (`#/guide`) is the `GUIDE` object in `tools/template.html`. When a reader-facing feature is added or changed, update it in the same commit.
 - `python -X utf8 tools/look.py <id> <out.png>` checks a built text in a browser at both widths.
+- `python -X utf8 tools/offline.py` checks that the built app opens with no connection or a half-open one, after a download that broke off, and that a new version arrives; run it when `tools/sw.js` or the copy code in the template changes. The saved copy always opens first, never the network: on a half-open connection the page starts to arrive and never ends.
 
 - `بازبینی-ترجمه‌ها.md` is the one list of translations that need the owner's review, across all texts. Whenever a text is added or changed, compare the doubtful lines with published translations, settle what they settle, and add the rest there in the same commit: next free number (numbers are never reused), one decision table per item, count and date at the top updated. When the owner answers, change `texts/` and move the item to the settled table.
 

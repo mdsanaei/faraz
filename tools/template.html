@@ -93,6 +93,9 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .home li button { width: 100%; border: 0; background: none; color: var(--lapis); padding: .8rem 1.25rem; text-align: start; }
 .home li button:hover { background: var(--facing); }
 .install { margin-top: 2.5rem; color: var(--soft); font-size: .9rem; }
+#copy { margin-top: 1.5rem; color: var(--soft); font-size: .9rem; }
+#fresh { position: fixed; z-index: 8; inset-inline: 0; margin-inline: auto; width: max-content; bottom: calc(1rem + env(safe-area-inset-bottom)); border: 0; border-radius: 10px; padding: .55rem 1.2rem; background: var(--lapis); color: var(--ground); font-weight: 600; }
+#fresh[hidden] { display: none; }
 .install button { display: block; margin-bottom: .5rem; background: var(--lapis); color: var(--ground); border: 0; border-radius: 10px; padding: .55rem 1.2rem; font-size: 1rem; font-weight: 600; }
 
 /* reader */
@@ -280,7 +283,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   :root, :root[data-theme] { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html { font-size: 10.5pt; }
-  .bar, .toc, .top, .thread, .near, #pop { display: none !important; }
+  .bar, .toc, .top, .thread, .near, #pop, #fresh { display: none !important; }
   .head { padding-top: 0; }
   .faraz { margin-top: 1rem; }
   .faraz h2 { break-after: avoid; margin-bottom: .3rem; font-size: 1.1rem; }
@@ -297,6 +300,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 <body>
 <div id="app"></div>
 <div id="pop" role="status" hidden></div>
+<button id="fresh" type="button" hidden>نسخهٔ تازه آماده است: باز کردن</button>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 'use strict';
@@ -347,7 +351,7 @@ const GUIDE = {
     ['متن عربی مقابله‌شده', 'واژه‌ها و حرکت‌های متن عربی پیش از هر انتشار، خودکار با متن منبع سنجیده می‌شود. نام منبع در پایان هر متن آمده است.'],
   ],
   'خواندن': [
-    ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است.'],
+    ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است و با «مشاهدهٔ بیشتر» تا بیست متن را می‌بینید.'],
     ['آوردن بند به بالای صفحه', 'هر بند را که لمس کنید، به بالای صفحه می‌آید و ادامهٔ متن زیر آن دیده می‌شود.'],
     ['رفتن به متن بعدی و قبلی', 'در آغاز و پایان هر متن، دو دکمه شما را به متن قبلی و بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر متن را از فهرست یک ماه یا یک عمل باز کرده باشید، ترتیب همان فهرست دنبال می‌شود.'],
     ['نوار پیشرفت', 'نوار باریک کنار صفحه نشان می‌دهد چه اندازه از متن را خوانده‌اید و چه اندازه مانده است.'],
@@ -365,7 +369,7 @@ const GUIDE = {
     ['کتابخانهٔ دسته‌بندی‌شده', 'سوره‌ها، صحیفهٔ سجادیه، دعاها، زیارت‌ها، نهج‌البلاغه و حدیث‌ها هر کدام یک دسته‌اند و با لمس باز می‌شوند. دسته‌ای که باز کرده‌اید، دفعهٔ بعد هم باز است.'],
     ['اعمال ماه‌ها و روزها', 'زیر کتابخانه، همان متن‌ها بر پایهٔ زمان خواندنشان هم چیده شده‌اند: ماه رجب، شعبان و رمضان، روزهایی مانند عید غدیر، و آنچه هر روز یا هر هفته خوانده می‌شود. کنار هر متن نوشته شده است که چه وقت خوانده می‌شود، و سوره‌های اعمال ام داوود به ترتیب و با تعدادشان آمده است.'],
     ['جست‌وجو در همهٔ متن‌ها', 'هر واژهٔ فارسی یا عربی را می‌توانید در نام‌ها، متن‌ها و ترجمه‌ها بجویید. نوشتن حرکت‌ها لازم نیست، و هر نتیجه شما را به همان بند می‌برد.'],
-    ['نصب روی گوشی و کار بدون اینترنت', 'فراز مانند یک برنامه روی گوشی نصب می‌شود و پس از نخستین بار، بدون اینترنت هم باز می‌شود.'],
+    ['نصب روی گوشی و کار بدون اینترنت', 'فراز مانند یک برنامه روی گوشی نصب می‌شود. نخستین بار که با اینترنت بازش می‌کنید، همهٔ متن‌ها روی دستگاه ذخیره می‌شود و پایین فهرست نوشته می‌شود که نسخهٔ آفلاین آماده است. از آن پس بدون اینترنت هم باز می‌شود. نسخهٔ تازه در پس‌زمینه گرفته می‌شود و وقتی کامل شد، دکمه‌ای برای باز کردن آن می‌بینید.'],
     ['چاپ', 'هر متن را می‌توانید از مرورگر چاپ کنید یا به شکل PDF نگه دارید. متن و ترجمه در چاپ هم روبه‌روی هم می‌مانند.'],
     ['بی‌تبلیغ و بی‌حساب کاربری', 'برای خواندن نه ثبت‌نام لازم است و نه پرداخت. جای خواندن و انتخاب‌های شما فقط در دستگاه خودتان نگه داشته می‌شود.'],
   ],
@@ -461,6 +465,7 @@ function shelfOf(t) {
   const on = SHELVES.filter(s => s.items.includes(t));
   return on.find(s => s.label === store.get('shelf', '')) || on[0];
 }
+let allRecent = false; // stays open while the reader goes to a text and back
 function library() {
   document.title = 'فراز';
   const list = el('div');
@@ -497,9 +502,17 @@ function library() {
     });
     return box;
   };
+  const lately = () => {
+    const all = recent(), parts = group('آخرین مشاهده‌ها', allRecent ? all : all.slice(0, 3), reached, 'last');
+    if (all.length > 3) parts[1].append(el('li', {}, el('button', { type: 'button', ariaExpanded: String(allRecent), onclick: () => {
+      allRecent = !allRecent; draw();
+      (allRecent ? list.querySelectorAll('.last a')[3] : list.querySelector('.last button')).focus({ preventScroll: allRecent });
+    } }, allRecent ? 'مشاهدهٔ کمتر' : 'مشاهدهٔ بیشتر')));
+    return parts;
+  };
   const draw = () => {
     const key = plain(query), words = key.split(' ').filter(Boolean);
-    if (!words.length) return list.replaceChildren(...group('آخرین مشاهده‌ها', recent().slice(0, 3), reached, 'last'), el('h2', {}, 'کتابخانه'), ...SHELVES.filter(s => !s.act).map(category),
+    if (!words.length) return list.replaceChildren(...lately(), el('h2', {}, 'کتابخانه'), ...SHELVES.filter(s => !s.act).map(category),
       el('h2', {}, 'اعمال ماه‌ها و روزها'), ...SHELVES.filter(s => s.act).map(category));
     const names = texts.filter(t => plain(`${t.title} ${t.subtitle} ${t.arabic_title} ${t.from}`).search(pattern(words)) >= 0);
     const hits = find(words), where = texts.filter(t => hits.some(r => r.t === t));
@@ -513,14 +526,14 @@ function library() {
     el('header', {}, el('h1', {}, 'فراز'), el('a', { href: '#/guide' }, 'راهنما'), nightButton()),
     el('p', {}, 'متن‌های عربی، فراز به فراز، با ترجمهٔ فارسی روبه‌روی هر بند. معنی واژه‌های خط‌چین‌دار با لمس آن‌ها دیده می‌شود.'),
     el('input', { type: 'search', value: query, placeholder: 'جست‌وجو در نام‌ها، متن عربی و ترجمه', 'aria-label': 'جست‌وجو در نام‌ها، متن عربی و ترجمه', oninput: e => { query = e.target.value; draw(); } }),
-    list, install())));
+    list, install(), copyNote())));
 }
 function install() {
   if (standalone() || !location.protocol.startsWith('http')) return null;
   if (installEvent) return el('div', { className: 'install' }, el('button', { onclick: async () => {
     installEvent.prompt(); await installEvent.userChoice; installEvent = null; route();
   } }, 'نصب روی دستگاه'), 'پس از نصب، بدون اینترنت هم باز می‌شود.');
-  if (/iPhone|iPad/.test(navigator.userAgent)) return el('div', { className: 'install' }, 'برای نصب روی آیفون، در Safari دکمهٔ Share و سپس Add to Home Screen را بزنید.');
+  if (/iPhone|iPad/.test(navigator.userAgent)) return el('div', { className: 'install' }, 'برای نصب روی آیفون، در Safari دکمهٔ Share و سپس Add to Home Screen را بزنید. سپس برنامه را یک بار با اینترنت باز کنید تا نسخهٔ آفلاین آن گرفته شود.');
   return null;
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (document.querySelector('.home input')) library(); });
@@ -787,7 +800,7 @@ function route() {
   if (current !== t) {
     if (!current) homeTop = scrollY;
     current = t; reader(t); if (!n) resume(t);
-    store.set('recent', JSON.stringify([t, ...recent().filter(r => r !== t)].slice(0, 5).map(r => r.id)));
+    store.set('recent', JSON.stringify([t, ...recent().filter(r => r !== t)].slice(0, 20).map(r => r.id)));
   }
   // A shared link opens at its box once; after that the reader's own place counts.
   if (n) {
@@ -801,7 +814,41 @@ Promise.allSettled(['Matn', 'Vazirmatn'].map(f => document.fonts.load('1em ' + f
   addEventListener('hashchange', route);
   route();
 });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+
+/* ---------- the copy for reading without internet ---------- */
+const VERSION = '__VERSION__', worker = 'serviceWorker' in navigator && location.protocol.startsWith('http') ? navigator.serviceWorker : null;
+let saved = null; // null until known, then whether a whole copy is on this device
+async function copyState() {
+  const keys = (await caches.keys()).filter(k => k.startsWith('faraz-'));
+  const whole = await Promise.all(keys.map(async k => !!await (await caches.open(k)).match('./')));
+  saved = whole.includes(true);
+  document.getElementById('copy')?.replaceWith(copyNote());
+  return keys;
+}
+function copyNote() {
+  return el('p', { id: 'copy', role: 'status', hidden: !worker || saved === null },
+    saved ? 'نسخهٔ آفلاین روی این دستگاه آماده است.' : 'نسخهٔ آفلاین هنوز کامل گرفته نشده است. تا آماده شدن آن اینترنت را باز نگه دارید.');
+}
+// A download that broke off is tried again: every half minute while there is no copy, when the internet returns, and when the reader comes back to the app.
+let trying = false, tried = 0;
+async function fetchCopy() {
+  if (trying) return;
+  trying = true; tried = Date.now();
+  try { await (await worker.register('sw.js')).update(); } catch { /* no internet: tried again later */ }
+  trying = false;
+  copyState().catch(() => {});
+}
+if (worker) {
+  // The worker says when its copy has taken the place of the old one. If that copy is not of this page's version, a newer one is ready.
+  worker.onmessage = () => copyState().then(keys => { document.getElementById('fresh').hidden = keys.includes('faraz-' + VERSION); }).catch(() => {});
+  addEventListener('online', fetchCopy);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (!saved || Date.now() - tried > 36e5)) fetchCopy(); });
+  setInterval(() => { if (!saved && !document.hidden) fetchCopy(); }, 3e4);
+  document.getElementById('fresh').onclick = () => location.reload();
+  copyState().catch(() => {}).then(fetchCopy);
+  // Asks the browser not to clear the copy when the device runs short of room.
+  if (standalone()) navigator.storage?.persist?.().catch(() => {});
+}
 </script>
 </body>
 </html>
