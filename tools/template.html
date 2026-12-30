@@ -121,7 +121,8 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .choice > span { flex: 0 0 4rem; white-space: nowrap; color: var(--soft); font-size: .88rem; }
 .choice > div { flex: 1; display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .bar .choice button { flex: 1 1 auto; min-width: 0; height: 2.5rem; border: 0; border-radius: 0; padding: 0 .35rem; font-size: .88rem; white-space: nowrap; }
-.choice button + button { border-inline-start: 1px solid var(--line); }
+.choice a { flex: 1; display: grid; place-items: center; height: 2.5rem; color: var(--lapis); font-size: .88rem; white-space: nowrap; }
+.choice a + a, .choice button + button { border-inline-start: 1px solid var(--line); }
 .choice button:focus-visible { outline-offset: -3px; }
 .bar button { min-width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 .7rem; font-size: .9rem; }
 .bar button[aria-pressed=true] { background: var(--lapis); border-color: var(--lapis); color: var(--ground); }
@@ -209,6 +210,11 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
 .near.first span { display: none; }
 .near.first b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; font-weight: 500; }
 .near.first + .head { padding-top: 1.5rem; }
+.recite { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .8rem; max-width: 44rem; margin: 1rem auto 0; }
+.recite > span { color: var(--soft); font-size: .88rem; }
+.recite > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.recite a { display: grid; align-items: center; min-height: 2.75rem; padding: .3rem .9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--lapis); font-size: .92rem; }
+.recite a:hover { background: var(--facing); }
 .credit { margin-top: 3rem; color: var(--soft); font-size: .85rem; text-align: center; }
 
 .top { position: fixed; z-index: 6; inset-inline-end: max(1rem, calc(50vw - 33rem)); bottom: calc(1rem + env(safe-area-inset-bottom)); width: 3rem; height: 3rem; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--lapis); display: grid; place-items: center; }
@@ -283,7 +289,7 @@ main { max-width: 68rem; margin: auto; padding: 0 clamp(.75rem, 3vw, 2rem) max(c
   :root, :root[data-theme] { --ground: #fff; --card: #fff; --facing: #f3f5fa; --ink: #000; --soft: #444; --line: #bbb; --lapis: #23479b; --rubric: #a02f1a; color-scheme: light; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html { font-size: 10.5pt; }
-  .bar, .toc, .top, .thread, .near, #pop, #fresh { display: none !important; }
+  .bar, .toc, .top, .thread, .near, .recite, #pop, #fresh { display: none !important; }
   .head { padding-top: 0; }
   .faraz { margin-top: 1rem; }
   .faraz h2 { break-after: avoid; margin-bottom: .3rem; font-size: 1.1rem; }
@@ -354,6 +360,7 @@ const GUIDE = {
     ['ادامه از همان‌جا', 'هر متن در جایی باز می‌شود که دفعهٔ پیش رها کرده‌اید. آخرین متن‌هایی که دیده‌اید نیز بالای فهرست است و با «مشاهدهٔ بیشتر» تا بیست متن را می‌بینید.'],
     ['آوردن بند به بالای صفحه', 'هر بند را که لمس کنید، به بالای صفحه می‌آید و ادامهٔ متن زیر آن دیده می‌شود.'],
     ['رفتن به متن بعدی و قبلی', 'در آغاز و پایان هر متن، دو دکمه شما را به متن قبلی و بعدی همان دسته می‌برد: از سوره به سورهٔ بعد و از دعا به دعای بعد. اگر متن را از فهرست یک ماه یا یک عمل باز کرده باشید، ترتیب همان فهرست دنبال می‌شود.'],
+    ['دعای پیش و پس از قرائت', 'در آغاز هر سوره دعاهای پیش از قرائت آمده است و در پایان آن دعای پس از قرائت. اگر در میانهٔ سوره‌اید، همین دعاها در تنظیمات خواندن هم هست. در آغاز و پایان هر دعا دکمه‌ای شما را به همان جای سوره بازمی‌گرداند.'],
     ['نوار پیشرفت', 'نوار باریک کنار صفحه نشان می‌دهد چه اندازه از متن را خوانده‌اید و چه اندازه مانده است.'],
     ['همیشه معلوم است کجا هستید', 'نام متن و شماره و عنوان فرازی که می‌خوانید بالای صفحه می‌ماند. در سوره‌ها شمارهٔ جزء و صفحه هم کنار نام سوره آمده است.'],
     ['صفحه‌های قرآن', 'جایی که صفحهٔ قرآن چاپی عوض می‌شود، می‌توانید میان سطرها نشان کم‌رنگی با شمارهٔ صفحهٔ تازه ببینید. این نشان در آغاز خاموش است و با «خط صفحه» در تنظیمات سوره‌ها روشن می‌شود. شمارهٔ جزء و صفحه در هر دو حالت بالای صفحه می‌ماند. شماره‌ها بر پایهٔ قرآن ۶۰۴ صفحه‌ای به خط عثمان طه است.'],
@@ -426,7 +433,12 @@ function reached(t) {
 
 // The acts of each month and day. A text also stays on the shelf of its kind; here its row says when it is read.
 // With `grid` the texts are read together, in their order, each with how many times it is read.
+const RECITE = { before: [['dua-before-quran', 'کوتاه'], ['dua-opening-quran', 'گشودن قرآن'], ['dua-reading-quran', 'بلند']], after: [['dua-after-quran', 'دعای پس از تلاوت']] };
 const ACTS = [{
+  title: 'پیش و پس از قرائت قرآن',
+  recite: true,
+  items: [['dua-before-quran', 'پیش از قرائت، دعایی کوتاه'], ['dua-opening-quran', 'پیش از قرائت، هنگام گشودن قرآن'], ['dua-reading-quran', 'پیش از قرائت، دعایی بلند'], ['dua-after-quran', 'پس از قرائت']],
+}, {
   title: 'ماه رجب',
   items: [['dua-ya-man-arjuh', 'هر روز ماه، صبح و شب و پس از نمازها']],
 }, {
@@ -459,11 +471,11 @@ const SHELVES = Object.entries(kinds).flatMap(([kind, label]) => {
   if (kind === 'quran') return [{ label, items, draw: 'surah', grid: true }];
   if (kind === 'dua') return [{ label: 'صحیفهٔ سجادیه', items: texts.filter(sahifa), draw: 'numbered', note: 'دعاهای امام سجاد علیه‌السلام، با شمارهٔ هر دعا در صحیفه' }, { label, items, draw: 'row' }];
   return [{ label, items, draw: 'row' }];
-}).concat(ACTS.map(a => ({ label: a.title, note: a.note, draw: a.grid ? 'step' : 'row', grid: a.grid, act: true,
+}).concat(ACTS.map(a => ({ label: a.title, note: a.note, draw: a.grid ? 'step' : 'row', grid: a.grid, act: true, recite: a.recite,
   times: Object.fromEntries(a.items), items: a.items.map(([id]) => byId(id)).filter(Boolean) }))).filter(s => s.items.length);
 function shelfOf(t) {
   const on = SHELVES.filter(s => s.items.includes(t));
-  return on.find(s => s.label === store.get('shelf', '')) || on[0];
+  return on.find(s => s.label === store.get('shelf', '')) || on.find(s => s.recite) || on[0];
 }
 let allRecent = false; // stays open while the reader goes to a text and back
 function library() {
@@ -634,6 +646,8 @@ function reader(t) {
     go(place);
   });
   const pages = t.boxes[0].lines[0].at ? choice('خط صفحه', [['1', 'روشن'], ['0', 'خاموش']], turns ? '1' : '0', v => { turns = v === '1'; store.set('turns', v); refresh(); }) : null;
+  const prayers = t.kind === 'quran' ? el('div', { className: 'choice', role: 'group', 'aria-label': 'دعای قرائت' }, el('span', {}, 'دعا'),
+    el('div', {}, el('a', { href: '#/' + RECITE.before[0][0] }, 'پیش از قرائت'), el('a', { href: '#/' + RECITE.after[0][0] }, 'پس از قرائت'))) : null;
   const back = el('a', { className: 'back', href: '#/', 'aria-label': 'فهرست' }, el('span', {}, 'فهرست'));
   back.insertAdjacentHTML('afterbegin', '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>');
   const more = tool('', 'تنظیمات خواندن', () => more.setAttribute('aria-expanded', more.closest('.bar').classList.toggle('on')));
@@ -649,7 +663,7 @@ function reader(t) {
     return mark;
   };
   app.replaceChildren(
-    el('nav', { className: 'bar' }, el('div', {}, back, now, nightButton(), more, el('div', { className: 'tools' }, ...[only, pick, signs, pages, sizes].filter(Boolean)))),
+    el('nav', { className: 'bar' }, el('div', {}, back, now, nightButton(), more, el('div', { className: 'tools' }, ...[only, pick, signs, pages, prayers, sizes].filter(Boolean)))),
     el('main', { className: t.parts ? 'parts' : '' },
       near(t, true),
       el('header', { className: 'head' }, el('h1', {}, t.title), el('p', {}, t.subtitle),
@@ -657,14 +671,23 @@ function reader(t) {
         t.arabic_title ? el('p', { className: 'orig', lang: 'ar' }, t.arabic_title) : null),
       el('details', { className: 'toc' }, el('summary', {}, fa(t.boxes.length) + ' فراز در این متن'),
         el('ol', {}, ...t.boxes.map((b, i) => el('li', {}, el('a', { href: `#/${t.id}/${i + 1}`, onclick: e => { e.preventDefault(); jump(i + 1); } }, el('span', { className: 'num' }, fa(i + 1)), b.title))))),
+      recite(t, 'before'),
       ...t.boxes.flatMap((b, i) => [turn(b.lines[0]), el('section', { className: 'faraz', id: 'f' + (i + 1) },
         el('h2', {}, el('span', { className: 'num' }, fa(i + 1)), b.title),
         el('div', { className: 'pair' }, ...b.lines.flatMap(l => [turn(l), el('div', { className: 'band' + (l.open ? ' open' : '') + (l.part ? ' part' : '') },
           Object.assign(el('div', { className: 'ar', lang: 'ar' }, ...arabic(l.ar)), { parts: l.ar }), el('div', { className: 'fa' }, l.fa))]).filter(Boolean)))]).filter(Boolean),
+      recite(t, 'after'),
       near(t),
       el('p', { className: 'credit' }, t.credit)),
     toTop);
   refresh(); heading();
+}
+// The prayers of recitation: a surah has them at its beginning and its end, and each of them leads back to the surah last opened, at the place it was left.
+function recite(t, side) {
+  const box = (label, items) => el('nav', { className: 'recite', 'aria-label': label }, el('span', {}, label), el('div', {}, ...items));
+  if (t.kind === 'quran') return box(side === 'before' ? 'دعاهای پیش از قرائت' : 'پس از قرائت', RECITE[side].map(([id, name]) => el('a', { href: '#/' + id, title: byId(id).title }, name)));
+  const surah = [...RECITE.before, ...RECITE.after].some(([id]) => id === t.id) && recent().find(r => r.kind === 'quran');
+  return surah ? box('ادامهٔ قرائت', [el('a', { href: '#/' + surah.id }, 'بازگشت به ' + surah.title)]) : null;
 }
 // The neighbours of a text on the shelf it was opened from. Only the next one at the end of a text opens from its beginning; the others open where the reader left them.
 function near(t, first = false) {

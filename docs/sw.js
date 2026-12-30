@@ -1,5 +1,5 @@
 // The saved copy opens at once and never waits for the network. A new version is fetched whole in the background and replaces the copy only when it is complete.
-const VERSION = '639e979817b3', CACHE = 'faraz-' + VERSION;
+const VERSION = '3d15b6cfc1f9', CACHE = 'faraz-' + VERSION;
 const EXTRAS = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
